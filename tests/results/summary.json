@@ -1,0 +1,57 @@
+[
+  {
+    "group": "linguistics_unit",
+    "exit_code": 0,
+    "seconds": 0.554
+  },
+  {
+    "group": "linguistics_cli",
+    "exit_code": 0,
+    "seconds": 0.573
+  },
+  {
+    "group": "linguistics_contracts",
+    "exit_code": 0,
+    "seconds": 0.501
+  },
+  {
+    "group": "zipf_cli",
+    "exit_code": 0,
+    "seconds": 0.476
+  },
+  {
+    "group": "search_unit",
+    "exit_code": 0,
+    "seconds": 0.325
+  },
+  {
+    "group": "search_cli",
+    "exit_code": 0,
+    "seconds": 1.222
+  },
+  {
+    "group": "web",
+    "exit_code": 0,
+    "seconds": 0.706
+  },
+  {
+    "group": "stream",
+    "exit_code": 0,
+    "seconds": 1.298
+  },
+  {
+    "group": "extensions_cpp",
+    "exit_code": 0,
+    "seconds": 0.381
+  },
+  {
+    "group": "extensions",
+    "exit_code": 0,
+    "seconds": 0.228
+  },
+  {
+    "group": "collection",
+    "exit_code": 0,
+    "seconds": 0.508
+  }
+]

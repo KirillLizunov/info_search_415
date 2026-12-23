@@ -1,0 +1,33 @@
+{
+  "documents": 70364,
+  "sources": {
+    "Военное обозрение": 27945,
+    "Русская Википедия": 42419
+  },
+  "raw_bytes": 22171496204,
+  "text_bytes": 1990685455,
+  "words": 158445126,
+  "copy_sha256": "ae0af38895fd157e068e5638a06cb7a01ae1fd4891b85092822a0dbbfd547cc6",
+  "verified_columns": [
+    "id",
+    "url",
+    "normalized_url",
+    "html",
+    "clean_text",
+    "title",
+    "author",
+    "publish_date",
+    "source",
+    "fetch_timestamp",
+    "last_fetch_attempt",
+    "last_modified_header",
+    "etag_header",
+    "source_key",
+    "fetched_at",
+    "raw_bytes",
+    "text_bytes",
+    "word_count",
+    "content_hash",
+    "original_html"
+  ]
+}

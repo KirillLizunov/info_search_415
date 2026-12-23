@@ -1,0 +1,307 @@
+{
+  "scope": "Диагностический закрытый пул отдельно для каждого запроса; не ЛР6 и не оценка всего корпуса",
+  "assessor": "ИИ, по заголовкам и началу статей исторического корпуса, без независимой человеческой проверки",
+  "qrels_source": "lab04/review_10000/review_10000.csv",
+  "unique_pool_documents": 26,
+  "queries": 2,
+  "query_document_judgments": 30,
+  "candidate_policy": "explicit OR identical for both modes; full-corpus IDF/norms; ranking filtered to fixed judged pool",
+  "metrics": [
+    {
+      "query_id": "q1",
+      "query": "гражданские войны",
+      "mode": "boolean",
+      "k": 1,
+      "judged_documents": 15,
+      "retrieved": 15,
+      "precision": 0.0,
+      "dcg": 0.0,
+      "ndcg": 0.0,
+      "err": 0.0,
+      "ids": [
+        "185"
+      ]
+    },
+    {
+      "query_id": "q1",
+      "query": "гражданские войны",
+      "mode": "boolean",
+      "k": 3,
+      "judged_documents": 15,
+      "retrieved": 15,
+      "precision": 0.3333333333333333,
+      "dcg": 0.6309297535714575,
+      "ndcg": 0.2960819109658652,
+      "err": 0.25,
+      "ids": [
+        "185",
+        "189",
+        "210"
+      ]
+    },
+    {
+      "query_id": "q1",
+      "query": "гражданские войны",
+      "mode": "boolean",
+      "k": 5,
+      "judged_documents": 15,
+      "retrieved": 15,
+      "precision": 0.6,
+      "dcg": 1.4484591188793923,
+      "ndcg": 0.4912596920895758,
+      "err": 0.3375,
+      "ids": [
+        "185",
+        "189",
+        "210",
+        "244",
+        "249"
+      ]
+    },
+    {
+      "query_id": "q1",
+      "query": "гражданские войны",
+      "mode": "tfidf",
+      "k": 1,
+      "judged_documents": 15,
+      "retrieved": 15,
+      "precision": 1.0,
+      "dcg": 1.0,
+      "ndcg": 1.0,
+      "err": 0.5,
+      "ids": [
+        "189"
+      ]
+    },
+    {
+      "query_id": "q1",
+      "query": "гражданские войны",
+      "mode": "tfidf",
+      "k": 3,
+      "judged_documents": 15,
+      "retrieved": 15,
+      "precision": 0.6666666666666666,
+      "dcg": 1.5,
+      "ndcg": 0.7039180890341347,
+      "err": 0.5833333333333334,
+      "ids": [
+        "189",
+        "283",
+        "310"
+      ]
+    },
+    {
+      "query_id": "q1",
+      "query": "гражданские войны",
+      "mode": "tfidf",
+      "k": 5,
+      "judged_documents": 15,
+      "retrieved": 15,
+      "precision": 0.8,
+      "dcg": 2.3175293653079345,
+      "ndcg": 0.7860137352654724,
+      "err": 0.6270833333333333,
+      "ids": [
+        "189",
+        "283",
+        "310",
+        "249",
+        "308"
+      ]
+    },
+    {
+      "query_id": "q2",
+      "query": "британские колонии",
+      "mode": "boolean",
+      "k": 1,
+      "judged_documents": 15,
+      "retrieved": 13,
+      "precision": 0.0,
+      "dcg": 0.0,
+      "ndcg": 0.0,
+      "err": 0.0,
+      "ids": [
+        "244"
+      ]
+    },
+    {
+      "query_id": "q2",
+      "query": "британские колонии",
+      "mode": "boolean",
+      "k": 3,
+      "judged_documents": 15,
+      "retrieved": 13,
+      "precision": 0.0,
+      "dcg": 0.0,
+      "ndcg": 0.0,
+      "err": 0.0,
+      "ids": [
+        "244",
+        "341",
+        "356"
+      ]
+    },
+    {
+      "query_id": "q2",
+      "query": "британские колонии",
+      "mode": "boolean",
+      "k": 5,
+      "judged_documents": 15,
+      "retrieved": 13,
+      "precision": 0.4,
+      "dcg": 0.8175293653079347,
+      "ndcg": 0.27727342735504823,
+      "err": 0.175,
+      "ids": [
+        "244",
+        "341",
+        "356",
+        "357",
+        "358"
+      ]
+    },
+    {
+      "query_id": "q2",
+      "query": "британские колонии",
+      "mode": "tfidf",
+      "k": 1,
+      "judged_documents": 15,
+      "retrieved": 13,
+      "precision": 1.0,
+      "dcg": 1.0,
+      "ndcg": 1.0,
+      "err": 0.5,
+      "ids": [
+        "358"
+      ]
+    },
+    {
+      "query_id": "q2",
+      "query": "британские колонии",
+      "mode": "tfidf",
+      "k": 3,
+      "judged_documents": 15,
+      "retrieved": 13,
+      "precision": 0.6666666666666666,
+      "dcg": 1.6309297535714575,
+      "ndcg": 0.7653606369886217,
+      "err": 0.625,
+      "ids": [
+        "358",
+        "369",
+        "381"
+      ]
+    },
+    {
+      "query_id": "q2",
+      "query": "британские колонии",
+      "mode": "tfidf",
+      "k": 5,
+      "judged_documents": 15,
+      "retrieved": 13,
+      "precision": 0.6,
+      "dcg": 2.0616063116448506,
+      "ndcg": 0.6992148198508501,
+      "err": 0.65625,
+      "ids": [
+        "358",
+        "369",
+        "381",
+        "383",
+        "356"
+      ]
+    }
+  ],
+  "full_corpus": [
+    {
+      "query_id": "q1",
+      "query": "гражданские войны",
+      "results": {
+        "query": "гражданские войны",
+        "count": 69059,
+        "total": 69059,
+        "offset": 0,
+        "results": [
+          {
+            "id": "80454",
+            "title": "Залужный предрекает Украине гражданскую войну",
+            "url": "https://topwar.ru/275232-zaluzhnyj-predrekaet-ukraine-grazhdanskuju-vojnu.html",
+            "score": 0.16075622600092457
+          },
+          {
+            "id": "100053",
+            "title": "Впервые в новейшей истории США число американцев, считающих гражданскую войну неизбежной, перевалило за 25 процентов",
+            "url": "https://topwar.ru/252527-vpervye-v-novejshej-istorii-ssha-chislo-amerikancev-schitajuschih-grazhdanskuju-vojnu-neizbezhnoj-perevalilo-za-25-procentov.html",
+            "score": 0.14393248074208478
+          },
+          {
+            "id": "78621",
+            "title": "Маск согласился с утверждением, что в США началась «гражданская война 2.0»",
+            "url": "https://topwar.ru/277372-mask-soglasilsja-s-utverzhdeniem-chto-v-ssha-nachalas-grazhdanskaja-vojna-20.html",
+            "score": 0.13062022305415702
+          },
+          {
+            "id": "91997",
+            "title": "МИД РФ: Киевский режим вторую неделю подряд наращивает количество ударов по российской территории",
+            "url": "https://topwar.ru/261782-mid-rf-kievskij-rezhim-vtoruju-nedelju-podrjad-naraschivaet-kolichestvo-udarov-po-rossijskoj-territorii.html",
+            "score": 0.1246365331831666
+          },
+          {
+            "id": "132686",
+            "title": "Министр обороны Германии допустил возможность нанесения ВСУ ударов по территории России",
+            "url": "https://topwar.ru/215376-ministr-oborony-germanii-dopustil-vozmozhnost-nanesenija-vsu-udarov-po-territorii-rossii.html",
+            "score": 0.11837684129121695
+          }
+        ]
+      },
+      "judged_at_5": 0,
+      "unjudged_at_5": 5,
+      "precision_at_5_lower_bound": 0.0
+    },
+    {
+      "query_id": "q2",
+      "query": "британские колонии",
+      "results": {
+        "query": "британские колонии",
+        "count": 26850,
+        "total": 26850,
+        "offset": 0,
+        "results": [
+          {
+            "id": "117352",
+            "title": "Артиллерия ВС РФ нанесла удар по колонне танков и боевых машин пехоты ВСУ на Запорожском направлении",
+            "url": "https://topwar.ru/232729-artillerija-vs-rf-nanesla-udar-po-kolonne-tankov-i-boevyh-mashin-pehoty-vsu-na-zaporozhskom-napravlenii.html",
+            "score": 0.1840281747311436
+          },
+          {
+            "id": "103982",
+            "title": "Кадры накрытия колонны ВСУ кассетными боеприпасами РСЗО «Торнадо-С» в Курской области появились в Сети",
+            "url": "https://topwar.ru/247962-kadry-nakrytija-kolonny-vsu-kassetnymi-boepripasami-rszo-tornado-s-v-kurskoj-oblasti-pojavilis-v-seti.html",
+            "score": 0.17505673549444503
+          },
+          {
+            "id": "131322",
+            "title": "Власти Индии намерены потребовать от Лондона возвращения ценностей, вывезенных британцами в период колонизации",
+            "url": "https://topwar.ru/216911-vlasti-indii-namereny-potrebovat-ot-londona-vozvraschenija-cennostej-vyvezennyh-britancami-v-period-kolonizacii.html",
+            "score": 0.1636957141367407
+          },
+          {
+            "id": "107047",
+            "title": "Медведев: Справедливо требовать репараций не только от государств-колонизаторов, но и от крупных частных финансовых учреждений бывших колоний",
+            "url": "https://topwar.ru/244460-medvedev-spravedlivo-trebovat-reparacij-ne-tolko-ot-gosudarstv-no-i-ot-krupnyh-chastnyh-finansovyh-uchrezhdenij-byvshih-kolonij.html",
+            "score": 0.14825154363104692
+          },
+          {
+            "id": "81930",
+            "title": "«Не как под Киевом в 2022»: в сети обсуждают вхождение колонны ВС РФ в Покровск",
+            "url": "https://topwar.ru/273494-ne-kak-pod-kievom-v-2022-v-seti-obsuzhdajut-vhozhdenie-kolonny-vs-rf-v-pokrovsk.html",
+            "score": 0.14504524460033316
+          }
+        ]
+      },
+      "judged_at_5": 0,
+      "unjudged_at_5": 5,
+      "precision_at_5_lower_bound": 0.0
+    }
+  ]
+}

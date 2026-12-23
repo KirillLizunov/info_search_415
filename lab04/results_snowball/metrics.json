@@ -1,0 +1,235 @@
+{
+  "evaluation": "AND search before/after Russian Snowball on existing fixed per-query judged pools",
+  "collection_policy": "Each query searches only document ids judged for that query; token/stem modes use the same ids. STOPLIST is not used.",
+  "assessor": [
+    "ИИ, по заголовку и началу статьи в текущем корпусе"
+  ],
+  "qrels_source": "lab04/review_10000/review_10000.csv",
+  "qrels_sha256": "e27005685c56c47044fa56baed536652858512c406bc9e11df8cf2d20dca6ff6",
+  "source_sha256": {
+    "lab03/funcs/tokenizer.cpp": "7649742ad184ba114f1858afffc23e032bc8193280531f85724111584878de08",
+    "lab03/funcs/tokenizer.h": "5145a12d4fc44321f331b8d035619e2cb5f1c527ed613dd0e855fa7662f29ba7",
+    "lab03/tokenization.cpp": "e78d3d2a4f4b04134807b8890ab22c00c404997ad5fdff5e5859900f74a3aa0d",
+    "lab03/abbrevs.txt": "b760689985eab1bc06121b691b336a8657bb59c9d59f46812b41e6c78490ad12",
+    "lab04/funcs/stemmer.cpp": "30b6c742906b237ccb312138b34904658ae6fe7447ae263a49c607fa606e6fa1",
+    "lab04/funcs/stemmer.h": "012b6f12c1ef8f4713c365d536b8fb16e235a2b7ffb7e47df14b710bb06d51f0",
+    "lab04/stemming.cpp": "f19d1130e6275a0e4f4c41e636b692d9cd9d8996144051c2e40b15c0b9913c3a",
+    "lab04/search.cpp": "4befdb02108cd70b6b9edd611073ed262b2b469058b5d9e282df3b91cd4d0eb0",
+    "lab04/evaluate_stemming.py": "a82ca1435e6d054a1de682d95490f141c5348f97b926764f1bc19e3ddf40fd79"
+  },
+  "binary_sha256": {
+    "tokenization": "2a7f8f4f5c655957e92475bd21ff7dbbf9197c58d474e8c55f7bda5010aaa7f0",
+    "stemming": "d600be7544adb8f7e1eb9aff9d0306d8eb652d78ff27de9fb64c30dfa188cc68",
+    "search": "14d52d966961bcd66d58bad4576132bccb38d2abaddc5d9c625d6a474e85647f"
+  },
+  "pool_sha256": {
+    "q1": {
+      "tokens": "135e6361f90f9a2a0011d86dbd406227cd943fe5f78d0e6ee4053c65f2aafba7",
+      "stems": "55ea721c7d1403d14259342feb8a088b8fa5a44e3d2251a03d5327a2f5b92cda"
+    },
+    "q2": {
+      "tokens": "0912540158a7ea6550b176a745a5895bf6d959de607e6085f8a96deebf88cc2d",
+      "stems": "2d39b7f8c8dd692856b4a86e422ba29fc1daa106e9596180528bb0cef4a48c0a"
+    }
+  },
+  "queries": [
+    {
+      "query_id": "q1",
+      "query": "гражданские войны",
+      "intent": "Реальные гражданские войны и их история.",
+      "judged_documents": 15,
+      "relevant_documents": 10,
+      "pool_ids": [
+        "6",
+        "185",
+        "189",
+        "210",
+        "244",
+        "249",
+        "283",
+        "286",
+        "305",
+        "308",
+        "310",
+        "313",
+        "316",
+        "325",
+        "341"
+      ],
+      "query_tokens": [
+        "гражданские",
+        "войны"
+      ],
+      "query_stems": [
+        "гражданск",
+        "войн"
+      ]
+    },
+    {
+      "query_id": "q2",
+      "query": "британские колонии",
+      "intent": "Колониальные конфликты с участием Великобритании в Африке.",
+      "judged_documents": 15,
+      "relevant_documents": 5,
+      "pool_ids": [
+        "6",
+        "244",
+        "250",
+        "316",
+        "341",
+        "356",
+        "357",
+        "358",
+        "366",
+        "369",
+        "372",
+        "379",
+        "381",
+        "382",
+        "383"
+      ],
+      "query_tokens": [
+        "британские",
+        "колонии"
+      ],
+      "query_stems": [
+        "британск",
+        "колон"
+      ]
+    }
+  ],
+  "results": [
+    {
+      "query_id": "q1",
+      "query": "гражданские войны",
+      "mode": "tokens",
+      "judged_documents": 15,
+      "relevant_documents": 10,
+      "retrieved": 5,
+      "relevant_retrieved": 3,
+      "precision": 0.6,
+      "pool_recall": 0.3,
+      "f1": 0.4,
+      "retrieved_ids": [
+        "189",
+        "210",
+        "244",
+        "286",
+        "313"
+      ],
+      "relevant_retrieved_ids": [
+        "189",
+        "244",
+        "313"
+      ],
+      "missed_relevant_ids": [
+        "249",
+        "305",
+        "308",
+        "310",
+        "316",
+        "325",
+        "341"
+      ]
+    },
+    {
+      "query_id": "q1",
+      "query": "гражданские войны",
+      "mode": "stems",
+      "judged_documents": 15,
+      "relevant_documents": 10,
+      "retrieved": 13,
+      "relevant_retrieved": 10,
+      "precision": 0.7692307692307693,
+      "pool_recall": 1.0,
+      "f1": 0.8695652173913044,
+      "retrieved_ids": [
+        "189",
+        "210",
+        "244",
+        "249",
+        "283",
+        "286",
+        "305",
+        "308",
+        "310",
+        "313",
+        "316",
+        "325",
+        "341"
+      ],
+      "relevant_retrieved_ids": [
+        "189",
+        "244",
+        "249",
+        "305",
+        "308",
+        "310",
+        "313",
+        "316",
+        "325",
+        "341"
+      ],
+      "missed_relevant_ids": []
+    },
+    {
+      "query_id": "q2",
+      "query": "британские колонии",
+      "mode": "tokens",
+      "judged_documents": 15,
+      "relevant_documents": 5,
+      "retrieved": 1,
+      "relevant_retrieved": 1,
+      "precision": 1.0,
+      "pool_recall": 0.2,
+      "f1": 0.33333333333333337,
+      "retrieved_ids": [
+        "369"
+      ],
+      "relevant_retrieved_ids": [
+        "369"
+      ],
+      "missed_relevant_ids": [
+        "357",
+        "358",
+        "366",
+        "383"
+      ]
+    },
+    {
+      "query_id": "q2",
+      "query": "британские колонии",
+      "mode": "stems",
+      "judged_documents": 15,
+      "relevant_documents": 5,
+      "retrieved": 6,
+      "relevant_retrieved": 3,
+      "precision": 0.5,
+      "pool_recall": 0.6,
+      "f1": 0.5454545454545454,
+      "retrieved_ids": [
+        "356",
+        "358",
+        "369",
+        "372",
+        "381",
+        "383"
+      ],
+      "relevant_retrieved_ids": [
+        "358",
+        "369",
+        "383"
+      ],
+      "missed_relevant_ids": [
+        "357",
+        "366"
+      ]
+    }
+  ],
+  "limitations": [
+    "Labels were assigned by AI from article titles and opening passages.",
+    "Recall is measured relative to each closed judged pool, not all relevant documents in the complete collection.",
+    "The small purposive samples do not represent the distribution of topics in the full corpus.",
+    "Precision/F1 here apply to the closed pool and do not estimate overall search quality on unseen queries."
+  ]
+}

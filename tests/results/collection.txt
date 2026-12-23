@@ -1,0 +1,47 @@
+...............................................................Восстановление состояния...
+Из сохранённой очереди исключено не-статей: 1
+URL в очереди: 3
+Документов уже сохранено: 0
+[1] https://ru.wikipedia.org/wiki/A
+[2] https://topwar.ru/123-test.html
+[HTTP 429] topwar.ru: пауза 4.0 с
+[2] https://ru.wikipedia.org/wiki/B
+[3] https://topwar.ru/123-test.html
+
+Всего документов в корпусе: 3
+[retry] Повтор запроса через 5 с: https://example.org
+Восстановление состояния...
+Из сохранённой очереди исключено не-статей: 0
+URL в очереди: 2
+Документов уже сохранено: 100
+[101] https://www.techinsider.ru/science/123/
+[request] Ошибка: DNS failure
+Соединение не восстановилось. Очередь сохранится; повторите запуск позже.
+[skip] Не HTML (image/jpeg): https://example.org/123
+[skip] Не HTML (application/pdf): https://example.org/123
+[skip] Не HTML (нет Content-Type): https://example.org/123
+[retry] Повтор запроса через 5 с: https://example.org
+[retry] Повтор запроса через 10 с: https://example.org
+[parse] Некорректная разметка: https://example.org/123: bad HTML
+Резервная копия очереди: /var/folders/xb/rty8flbd6g195g0kvpm5hg480000gn/T/tmp64_f7c2s/crawler_state.backup-1797358857365756000.pkl
+[retry] Повтор запроса через 5 с: https://example.org
+
+Проверка обновлений: 1 документов
+[update] https://biomolecula.ru/articles/test
+[update] HTTP 200: сравнение содержимого статьи.
+[update] Содержимое не изменилось.
+
+Проверка завершена. Обновлено документов: 0
+
+Проверка обновлений: 1 документов
+[update] https://biomolecula.ru/articles/test
+[update] Документ не изменился (304).
+
+Проверка завершена. Обновлено документов: 0
+ROBOTS elementy: interval 60s
+...RETRY habr HTTP 429; pause 120s
+.......................
+----------------------------------------------------------------------
+Ran 89 tests in 0.195s
+
+OK

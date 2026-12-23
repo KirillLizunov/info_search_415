@@ -1,0 +1,52 @@
+{
+  "started_at": "2026-12-15T17:03:57.761696+00:00",
+  "documents": 138209,
+  "completed": [
+    {
+      "stage": "tokenization_and_stemming",
+      "seconds": 186.55308541699924
+    },
+    {
+      "stage": "zipf",
+      "seconds": 123.71815591700033
+    },
+    {
+      "stage": "alignment_audit",
+      "seconds": 93.42604149999897
+    },
+    {
+      "stage": "tokenization_benchmark",
+      "seconds": 5.121546082998975
+    },
+    {
+      "stage": "index",
+      "seconds": 98.25251099999878
+    },
+    {
+      "stage": "compression",
+      "seconds": 11.98626804200103
+    },
+    {
+      "stage": "verify_raw",
+      "seconds": 3.0961099170017405
+    },
+    {
+      "stage": "verify_packed",
+      "seconds": 2.3110766250028973
+    },
+    {
+      "stage": "stemming_quality",
+      "seconds": 0.655758834000153
+    },
+    {
+      "stage": "ranking_quality",
+      "seconds": 9.327023624999129
+    },
+    {
+      "stage": "compression_benchmark",
+      "seconds": 62.84521324999878
+    }
+  ],
+  "current": "complete",
+  "finished_at": "2026-12-15T17:13:56.136632+00:00"
+}

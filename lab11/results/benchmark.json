@@ -1,0 +1,356 @@
+{
+  "query_benchmark": [
+    {
+      "index": "raw",
+      "ranked": false,
+      "queries": 11,
+      "repeats_seconds": [
+        2.2149840830024914,
+        2.472503624998353,
+        2.6346436249987164
+      ],
+      "median_batch_seconds": 2.472503624998353,
+      "median_seconds_per_query": 0.2247730568180321,
+      "timing_scope": "process startup, index loading, all queries, JSON output included; limit=50"
+    },
+    {
+      "index": "raw",
+      "ranked": true,
+      "queries": 11,
+      "repeats_seconds": [
+        2.1014869159989757,
+        1.8723220829997445,
+        1.841032249998534
+      ],
+      "median_batch_seconds": 1.8723220829997445,
+      "median_seconds_per_query": 0.17021109845452223,
+      "timing_scope": "process startup, index loading, all queries, JSON output included; limit=50"
+    },
+    {
+      "index": "packed",
+      "ranked": false,
+      "queries": 11,
+      "repeats_seconds": [
+        1.2558568339991325,
+        1.2437073749970295,
+        1.2599292090017116
+      ],
+      "median_batch_seconds": 1.2558568339991325,
+      "median_seconds_per_query": 0.11416880309083023,
+      "timing_scope": "process startup, index loading, all queries, JSON output included; limit=50"
+    },
+    {
+      "index": "packed",
+      "ranked": true,
+      "queries": 11,
+      "repeats_seconds": [
+        1.2060048329985875,
+        1.191528625000501,
+        1.3216356660013844
+      ],
+      "median_batch_seconds": 1.2060048329985875,
+      "median_seconds_per_query": 0.1096368029998716,
+      "timing_scope": "process startup, index loading, all queries, JSON output included; limit=50"
+    }
+  ],
+  "posting_passes": {
+    "raw": [
+      {
+        "compressed": false,
+        "groups": {
+          "rare": {
+            "terms": 1056741,
+            "postings": 1238422,
+            "bytes": 9907376,
+            "seconds": 0.114259999,
+            "checksum": "9c5504c8cdf4e5b3"
+          },
+          "medium": {
+            "terms": 350001,
+            "postings": 4533591,
+            "bytes": 36268728,
+            "seconds": 0.100497004,
+            "checksum": "70ed669987766286"
+          },
+          "frequent": {
+            "terms": 37714,
+            "postings": 64664113,
+            "bytes": 517312904,
+            "seconds": 0.515719001,
+            "checksum": "af5cb73387da048f"
+          },
+          "all": {
+            "terms": 1444456,
+            "postings": 70436126,
+            "bytes": 563489008,
+            "seconds": 0.730476004,
+            "checksum": "5088f6fa67d9910a"
+          }
+        }
+      },
+      {
+        "compressed": false,
+        "groups": {
+          "rare": {
+            "terms": 1056741,
+            "postings": 1238422,
+            "bytes": 9907376,
+            "seconds": 0.235241001,
+            "checksum": "9c5504c8cdf4e5b3"
+          },
+          "medium": {
+            "terms": 350001,
+            "postings": 4533591,
+            "bytes": 36268728,
+            "seconds": 0.357790004,
+            "checksum": "70ed669987766286"
+          },
+          "frequent": {
+            "terms": 37714,
+            "postings": 64664113,
+            "bytes": 517312904,
+            "seconds": 0.399381999,
+            "checksum": "af5cb73387da048f"
+          },
+          "all": {
+            "terms": 1444456,
+            "postings": 70436126,
+            "bytes": 563489008,
+            "seconds": 0.992413004,
+            "checksum": "5088f6fa67d9910a"
+          }
+        }
+      },
+      {
+        "compressed": false,
+        "groups": {
+          "rare": {
+            "terms": 1056741,
+            "postings": 1238422,
+            "bytes": 9907376,
+            "seconds": 0.109145999,
+            "checksum": "9c5504c8cdf4e5b3"
+          },
+          "medium": {
+            "terms": 350001,
+            "postings": 4533591,
+            "bytes": 36268728,
+            "seconds": 0.078378997,
+            "checksum": "70ed669987766286"
+          },
+          "frequent": {
+            "terms": 37714,
+            "postings": 64664113,
+            "bytes": 517312904,
+            "seconds": 0.513712001,
+            "checksum": "af5cb73387da048f"
+          },
+          "all": {
+            "terms": 1444456,
+            "postings": 70436126,
+            "bytes": 563489008,
+            "seconds": 0.701236997,
+            "checksum": "5088f6fa67d9910a"
+          }
+        }
+      }
+    ],
+    "packed": [
+      {
+        "compressed": true,
+        "groups": {
+          "rare": {
+            "terms": 1056741,
+            "postings": 1238422,
+            "bytes": 4545606,
+            "seconds": 0.110219001,
+            "checksum": "9c5504c8cdf4e5b3"
+          },
+          "medium": {
+            "terms": 350001,
+            "postings": 4533591,
+            "bytes": 13109045,
+            "seconds": 0.070394998,
+            "checksum": "70ed669987766286"
+          },
+          "frequent": {
+            "terms": 37714,
+            "postings": 64664113,
+            "bytes": 134790027,
+            "seconds": 0.320054997,
+            "checksum": "af5cb73387da048f"
+          },
+          "all": {
+            "terms": 1444456,
+            "postings": 70436126,
+            "bytes": 152444678,
+            "seconds": 0.500668996,
+            "checksum": "5088f6fa67d9910a"
+          }
+        }
+      },
+      {
+        "compressed": true,
+        "groups": {
+          "rare": {
+            "terms": 1056741,
+            "postings": 1238422,
+            "bytes": 4545606,
+            "seconds": 0.108799998,
+            "checksum": "9c5504c8cdf4e5b3"
+          },
+          "medium": {
+            "terms": 350001,
+            "postings": 4533591,
+            "bytes": 13109045,
+            "seconds": 0.068356998,
+            "checksum": "70ed669987766286"
+          },
+          "frequent": {
+            "terms": 37714,
+            "postings": 64664113,
+            "bytes": 134790027,
+            "seconds": 0.314568997,
+            "checksum": "af5cb73387da048f"
+          },
+          "all": {
+            "terms": 1444456,
+            "postings": 70436126,
+            "bytes": 152444678,
+            "seconds": 0.491725994,
+            "checksum": "5088f6fa67d9910a"
+          }
+        }
+      },
+      {
+        "compressed": true,
+        "groups": {
+          "rare": {
+            "terms": 1056741,
+            "postings": 1238422,
+            "bytes": 4545606,
+            "seconds": 0.117259996,
+            "checksum": "9c5504c8cdf4e5b3"
+          },
+          "medium": {
+            "terms": 350001,
+            "postings": 4533591,
+            "bytes": 13109045,
+            "seconds": 0.077448004,
+            "checksum": "70ed669987766286"
+          },
+          "frequent": {
+            "terms": 37714,
+            "postings": 64664113,
+            "bytes": 134790027,
+            "seconds": 0.358079,
+            "checksum": "af5cb73387da048f"
+          },
+          "all": {
+            "terms": 1444456,
+            "postings": 70436126,
+            "bytes": 152444678,
+            "seconds": 0.552787,
+            "checksum": "5088f6fa67d9910a"
+          }
+        }
+      }
+    ]
+  },
+  "scaling": [
+    {
+      "documents": 10,
+      "seconds": 0.025471625001955545,
+      "bytes": 297162,
+      "build_stats": {
+        "documents": 10,
+        "terms": 5884,
+        "postings": 9804,
+        "tokens": 26896,
+        "bytes": 297162,
+        "posting_bytes": 78432,
+        "compressed": false,
+        "runs": 1,
+        "peak_record_bytes": 117648,
+        "seconds": 0.019142,
+        "verified": true
+      }
+    },
+    {
+      "documents": 100,
+      "seconds": 0.18115070899875718,
+      "bytes": 2020158,
+      "build_stats": {
+        "documents": 100,
+        "terms": 29064,
+        "postings": 113586,
+        "tokens": 352947,
+        "bytes": 2020158,
+        "posting_bytes": 908688,
+        "compressed": false,
+        "runs": 1,
+        "peak_record_bytes": 1363032,
+        "seconds": 0.1758,
+        "verified": true
+      }
+    },
+    {
+      "documents": 1000,
+      "seconds": 1.2341081660015334,
+      "bytes": 12475440,
+      "build_stats": {
+        "documents": 1000,
+        "terms": 111679,
+        "postings": 1001949,
+        "tokens": 2914810,
+        "bytes": 12475440,
+        "posting_bytes": 8015592,
+        "compressed": false,
+        "runs": 1,
+        "peak_record_bytes": 12023388,
+        "seconds": 1.222095,
+        "verified": true
+      }
+    },
+    {
+      "documents": 138209,
+      "seconds": 95.535556,
+      "bytes": 657697240,
+      "build_stats": {
+        "documents": 138209,
+        "terms": 1444456,
+        "postings": 70436126,
+        "tokens": 170964560,
+        "bytes": 657697240,
+        "posting_bytes": 563489008,
+        "compressed": false,
+        "runs": 13,
+        "peak_record_bytes": 67108860,
+        "seconds": 95.535556,
+        "verified": true
+      },
+      "scope": "main full-corpus build; not rebuilt just for scaling"
+    }
+  ],
+  "comparison_queries": [
+    "гражданские войны",
+    "британские колонии",
+    "Куликовская битва",
+    "Бородинское сражение",
+    "война 1812 года",
+    "Тридцатилетняя война",
+    "история && музей",
+    "(архив || музей) && !выставка",
+    "!несуществующийтермин",
+    "(в || и) && !(архив && музей)",
+    "1812 год"
+  ],
+  "query_cases": 22,
+  "lossless_equal": true,
+  "compared_full_result_lists": true,
+  "full_result_sha256": {
+    "(False, 'full_sha256')": "24eb5e49b12cda2d36c3a5f0c30d0804b98cdd8eef0658d1784bf1a435e21a06",
+    "(True, 'full_sha256')": "8e005c0028d146a07c38d4f007886ff88142d3eda67ef24e199d44fa865e2736"
+  },
+  "scope": "Текущая машина; 3 повтора с медианой; размер корпуса указан в scaling"
+}

@@ -1,0 +1,121 @@
+{
+  "suite": "ZIPF_CLI",
+  "cases": 16,
+  "passed": 16,
+  "failed": 0,
+  "seconds": 0.41341100000136066,
+  "test_cases": [
+    {
+      "name": "Z01 corpus_occurrences",
+      "basis": "ЛР5: считаются все вхождения, включая повторы внутри одного документа",
+      "status": "PASS",
+      "detail": "",
+      "seconds": 0.31289337500129477
+    },
+    {
+      "name": "Z02 frequency_and_tie_order",
+      "basis": "ЛР5: частота по убыванию, при равенстве — термин по Unicode",
+      "status": "PASS",
+      "detail": "",
+      "seconds": 0.011329958000715123
+    },
+    {
+      "name": "Z03 utf8_whitespace",
+      "basis": "Границы строк обрезаются по Unicode-пробелам; внутренние пробелы сохраняются",
+      "status": "PASS",
+      "detail": "",
+      "seconds": 0.0055101250000006985
+    },
+    {
+      "name": "Z04 line_endings",
+      "basis": "ЛР5: LF, CRLF и CR одинаково отделяют вхождения",
+      "status": "PASS",
+      "detail": "",
+      "seconds": 0.004271958998288028
+    },
+    {
+      "name": "Z05 final_line_without_lf",
+      "basis": "ЛР5: последнее вхождение без завершающего LF не теряется",
+      "status": "PASS",
+      "detail": "",
+      "seconds": 0.00467449999996461
+    },
+    {
+      "name": "Z06 empty_lines",
+      "basis": "ЛР5: пустые строки и строки из пробелов не создают пустой термин",
+      "status": "PASS",
+      "detail": "",
+      "seconds": 0.004228499998134794
+    },
+    {
+      "name": "Z07 input_list_format",
+      "basis": "Пустые строки списка, CRLF и последний путь без LF поддерживаются",
+      "status": "PASS",
+      "detail": "",
+      "seconds": 0.004658916001062607
+    },
+    {
+      "name": "Z08 long_term",
+      "basis": "Собственный буфер растёт; корректная UTF-8 строка длиннее начальной ёмкости не обрезается",
+      "status": "PASS",
+      "detail": "",
+      "seconds": 0.006373416999849724
+    },
+    {
+      "name": "Z09 table_growth",
+      "basis": "Рехеширование и сортировка не теряют ключи при росте словаря",
+      "status": "PASS",
+      "detail": "",
+      "seconds": 0.010116416997334454
+    },
+    {
+      "name": "Z10 invalid_utf8",
+      "basis": "Общий контракт UTF-8: обрыв, overlong, surrogate и неверные continuation отклоняются",
+      "status": "PASS",
+      "detail": "",
+      "seconds": 0.020786707998922793
+    },
+    {
+      "name": "Z11 nul",
+      "basis": "NUL не должен тихо обрезать строку или объединять разные термины",
+      "status": "PASS",
+      "detail": "",
+      "seconds": 0.0032228749987552874
+    },
+    {
+      "name": "Z12 missing_input",
+      "basis": "Отсутствующий входной документ — ошибка, не молчаливое занижение частот",
+      "status": "PASS",
+      "detail": "",
+      "seconds": 0.002957166998385219
+    },
+    {
+      "name": "Z13 empty_corpus",
+      "basis": "Частоты и модель Ципфа не определены для корпуса без вхождений",
+      "status": "PASS",
+      "detail": "",
+      "seconds": 0.009104250002565095
+    },
+    {
+      "name": "Z14 missing_list",
+      "basis": "Отсутствующий список входов диагностируется",
+      "status": "PASS",
+      "detail": "",
+      "seconds": 0.002581666998594301
+    },
+    {
+      "name": "Z15 output_error",
+      "basis": "Ошибка создания выхода возвращает ненулевой код",
+      "status": "PASS",
+      "detail": "",
+      "seconds": 0.0030422919990087394
+    },
+    {
+      "name": "Z16 arguments",
+      "basis": "Число аргументов CLI проверяется до начала обработки",
+      "status": "PASS",
+      "detail": "",
+      "seconds": 0.007430999998177867
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+PASS lemma_dictionary_form
+PASS identifiers_and_unknown
+PASS phrase_exact_no_partial
+PASS phrase_order
+PASS phrase_repeated_positions
+PASS phrase_surface_forms
+PASS phrase_unknown_word
+PASS phrase_boolean_composition
+PASS phrase_ranked_filter
+PASS phrase_invalid_input
+PASS snippet_original_wordform
+PASS skip_fallback_results
+PASS coordinate_document_binding
+PASS skip_restart_step32
+PASS phrase_independent_oracle
+PASS skip_checksum_rejection
+PASS snippet_unicode_length
+PASS skip_restart_step16
+PASS skip_restart_step64
+PASS lemma_normalization_not_stemming
+RESULT cases=20 failures=0

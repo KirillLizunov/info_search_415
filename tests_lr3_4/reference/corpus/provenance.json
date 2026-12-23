@@ -1,14 +1,26 @@
-﻿[
-    {
-        "source":  "data\\lab03_texts\\1.txt",
-        "sha256":  "70f60fa93e94ebcb389c740f4869173f7cc2d6389df588c79972836f765b0924"
-    },
-    {
-        "source":  "data\\lab03_texts\\1688.txt",
-        "sha256":  "e5253f7015fbb8abf2309be3807e9b8ed23626a001b0fed004772f8339e044eb"
-    },
-    {
-        "source":  "data\\lab03_texts\\2740.txt",
-        "sha256":  "2c25d1055452e1389bc36cfa90b7a2b1f2943ca524d88950705dc8bc293f8d4b"
-    }
+[
+  {
+    "source": "data/corpus/texts.tsv",
+    "id": 189,
+    "title": "Гражданская война",
+    "sha256": "856d25480152ef867a0df835369f0c9d17904379f65357b5e794756cd1024eaf"
+  },
+  {
+    "source": "data/corpus/texts.tsv",
+    "id": 386,
+    "title": "Первая итало-эфиопская война",
+    "sha256": "dccbe054b0bbdc59719b4fa01648ea4f86cd2028d955f2032349c685f3d0cabd"
+  },
+  {
+    "source": "data/corpus/texts.tsv",
+    "id": 504,
+    "title": "Памятник 1200 гвардейцам",
+    "sha256": "f8ece1c758a13744f69c552c20fbdb7c06ac199a26a158bcc886899bf31c9947"
+  },
+  {
+    "source": "data/corpus/texts.tsv",
+    "id": 693,
+    "title": "Производство бронетехники в СССР во время Второй мировой войны",
+    "sha256": "70c467894b4cb29f4fff66f2bf8e7a9453df0a2c7b68e5c9068749e5c88c1f40"
+  }
 ]

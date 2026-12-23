@@ -19,7 +19,7 @@
 {"id":"T18","status":"PASS","input":"CRISPR COVID-19 GPU","expected":["crispr", "covid-19", "gpu"],"actual":["crispr", "covid-19", "gpu"],"returncode":0,"output_exists":true},
 {"id":"T19","status":"PASS","input":"crispr covid-19 gpu","expected":["CRISPR", "COVID-19", "GPU"],"actual":["CRISPR", "COVID-19", "GPU"],"returncode":0,"output_exists":true},
 {"id":"T20","status":"PASS","input":"5G ВИЧ-1 Wi-Fi","expected":["5G", "ВИЧ-1", "Wi-Fi"],"actual":["5G", "ВИЧ-1", "Wi-Fi"],"returncode":0,"output_exists":true},
-{"id":"T21","status":"PASS","input":"Геном человека содержит 12000–14000 генов, кодирующих секретируемые белки.","expected":["геном", "человека", "содержит", "12000", "14000", "генов", "кодирующих", "секретируемые", "белки"],"actual":["геном", "человека", "содержит", "12000", "14000", "генов", "кодирующих", "секретируемые", "белки"],"returncode":0,"output_exists":true},
+{"id":"T21","status":"PASS","input":"По оценке историка, в походе участвовали 15000–18000 солдат.","expected":["по", "оценке", "историка", "в", "походе", "участвовали", "15000", "18000", "солдат"],"actual":["по", "оценке", "историка", "в", "походе", "участвовали", "15000", "18000", "солдат"],"returncode":0,"output_exists":true},
 {"id":"S01","status":"PASS","input":"","expected":[],"actual":[],"returncode":0,"output_exists":true},
 {"id":"S02","status":"PASS","input":"быть\nзнать\nдать\n","expected":["быт", "знат", "дат"],"actual":["быт", "знат", "дат"],"returncode":0,"output_exists":true},
 {"id":"S03","status":"PASS","input":"программирование\nпрограммирования\nпрограммированием\n","expected":["программирован", "программирован", "программирован"],"actual":["программирован", "программирован", "программирован"],"returncode":0,"output_exists":true},

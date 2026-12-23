@@ -370,12 +370,6 @@ TF-IDF ставит выше документы с более характерн
 \item Manning, Raghavan, Schütze. Introduction to Information Retrieval: переменные байтовые коды и TF-IDF, главы 5--6: \url{https://nlp.stanford.edu/IR-book/}.
 \item Собственный корпус: источники перечислены в таблице текущего снимка; фактические выводы C++-программ, JSON/CSV результатов и журналы автотестов в приложении к проекту.
 \end{enumerate}
-\sub{Репозиторий проекта}
-Исходный код, результаты проверок и отчёт доступны в репозитории:
-\begin{center}
-\url{https://github.com/Fasko1/MAI-IR}\par\vspace{3mm}
-\qrcode[height=23mm]{https://github.com/Fasko1/MAI-IR}
-\end{center}
 \end{document}
 """)
     body = "\n".join(sections)

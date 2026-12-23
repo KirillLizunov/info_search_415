@@ -1,4 +1,4 @@
-"""Import the existing history corpus into the KUNAVIN PostgreSQL schema."""
+"""Import the existing history corpus into the project PostgreSQL schema."""
 import argparse
 import hashlib
 import io

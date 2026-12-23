@@ -72,5 +72,5 @@ report_unified.pdf
 
 # Local original corpus and reference tree
 /data/history_corpus.sqlite3*
-/KUNAVIN/
 /.runtime.nosync/
+/short_theory.md

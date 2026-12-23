@@ -31,7 +31,7 @@ def write_readme(stats, counts):
 
 | ЛР | Возможность | Основной код |
 |---|---|---|
-| 1–2 | Корпус, поисковый робот, PostgreSQL | [lab02/crawler.py](lab02/crawler.py), [tools/collect_parallel.py](tools/collect_parallel.py) |
+| 1–2 | Корпус, поисковый робот, PostgreSQL | [lab02/crawler.py](lab02/crawler.py), [config.yaml](config.yaml) |
 | 3 | Токенизация русского и латинского текста | [lab03/funcs/tokenizer.cpp](lab03/funcs/tokenizer.cpp) |
 | 4 | Стемминг Snowball и словарная лемматизация OpenCorpora | [lab04/funcs/stemmer.cpp](lab04/funcs/stemmer.cpp), [src/ir/extensions.cpp](src/ir/extensions.cpp) |
 | 5 | Закон Ципфа: частоты и графики | [lab05/zipf_count.cpp](lab05/zipf_count.cpp) |

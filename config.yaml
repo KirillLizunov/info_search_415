@@ -4,6 +4,10 @@ db:
 
 logic:
   delay_seconds: 0.5
+  # Минимальный интервал между запросами к одному сайту, в секундах.
+  domain_delays:
+    ru.wikipedia.org: 1.0
+    topwar.ru: 1.0
   user_agent: MAI-InfoSearch/2026 educational crawler
   respect_robots_txt: true
   max_documents: 1000000
@@ -17,28 +21,3 @@ logic:
       domain: topwar.ru
       start_urls:
         - https://topwar.ru/sitemap.xml
-
-collection:
-  collection_mode: parallel
-  source_order: [wikipedia, topwar]
-  source_delays: {wikipedia: 1.0, topwar: 1.0}
-  parallel_workers: 2
-  accept_all_publications: true
-  wide_archives: false
-  target_bytes: 4100000000
-  stop_at_target: false
-  min_free_disk_bytes: 2000000000
-  storage_paths: []
-  min_text_bytes: 1
-  publication_min_characters: 1
-  wiki_categories: [Войны]
-  wiki_depth: 5
-  wiki_prefetch_articles: 5000
-  wiki_topic_filter: false
-  wiki_min_text_bytes: 1
-  wiki_exclude_titles: '(?!)'
-  topic_exclude_titles: '(?!)'
-  wiki_exclude_categories: '(?i)(википедия|статьи с|шаблоны|незавершённые|незавершенные)'
-  source_error_threshold: 5
-  source_cooldown_seconds: 300
-  source_max_cooldown_seconds: 1800

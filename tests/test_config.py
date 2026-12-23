@@ -1,25 +1,25 @@
-# Моя задача в этом файле — Автопроверки: единый YAML, наследование лимитов и отсутствие изменения исходного словаря.
-# Я читаю части файла так: Подготовка фикстур/подмен зависимостей → вызов рабочей функции → assert ожидаемого поведения. Группа входит в ./project.sh tests.
-# Команды запуска и структура проекта: README.md.
-
-"""Проверки единой конфигурации без БД и сетевых запросов."""
+"""Проверка настроек задержки основного робота без сети и PostgreSQL."""
+import tempfile
 import unittest
-from src.config import get_collection_config
+from pathlib import Path
+
+from src.config import load_config
 
 
-class CollectionConfigTests(unittest.TestCase):
-    def test_common_limit_and_delay_are_inherited(self):
-        config = {"logic": {"max_documents": 2000000, "delay_seconds": 0.5},
-                  "collection": {"parallel_workers": 23}}
-        result = get_collection_config(config)
-        self.assertEqual(result, {"parallel_workers": 23, "max_documents": 2000000, "delay_seconds": 0.5})
-        self.assertEqual(config["collection"], {"parallel_workers": 23})
+class CrawlerConfigTests(unittest.TestCase):
+    def read_logic(self, settings):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "config.yaml"
+            path.write_text("db: {}\nlogic:\n  " + settings, encoding="utf-8")
+            return load_config(path)["logic"]
 
-    def test_explicit_override_is_preserved(self):
-        config = {"logic": {"max_documents": 10, "delay_seconds": 1},
-                  "collection": {"max_documents": 20, "delay_seconds": 2}}
-        self.assertEqual(get_collection_config(config), {"max_documents": 20, "delay_seconds": 2})
+    def test_domain_delays(self):
+        logic = self.read_logic("delay_seconds: 0.5\n  domain_delays: {topwar.ru: 1.5}")
+        self.assertEqual(logic["domain_delays"]["topwar.ru"], 1.5)
+        self.assertEqual(logic["delay_seconds"], 0.5)
 
-    def test_missing_collection_is_an_error(self):
-        with self.assertRaisesRegex(ValueError, "collection"):
-            get_collection_config({"logic": {}})
+    def test_invalid_delays(self):
+        for settings in ["delay_seconds: -1", "domain_delays: [1, 2]",
+                         "domain_delays: {topwar.ru: .nan}", "delay_seconds: true"]:
+            with self.subTest(settings=settings), self.assertRaises(ValueError):
+                self.read_logic(settings)

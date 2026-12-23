@@ -6,6 +6,7 @@
 
 Запуск: python -m unittest discover -s tests -p test_crawler.py
 """
+import pickle
 import tempfile
 import unittest
 from contextlib import ExitStack
@@ -17,6 +18,75 @@ from unittest.mock import MagicMock, Mock, patch
 import requests
 from bs4.exceptions import ParserRejectedMarkup
 from lab02 import crawler
+
+
+class CrawlerDelayTests(unittest.TestCase):
+    def setUp(self):
+        stack = ExitStack()
+        self.addCleanup(stack.close)
+        self.clock = 0.0
+        self.session = crawler.CrawlerSession({
+            "user_agent": "MAI-InfoSearch/2026",
+            "domain_delays": {"topwar.ru": 1.5, "ru.wikipedia.org": 1.0},
+            "delay_seconds": 0.5,
+        })
+        self.addCleanup(self.session.close)
+        self.rules = SimpleNamespace(status_code=200, raise_for_status=Mock(),
+                                     content=b"User-agent: *\nCrawl-delay: 3\nDisallow: /closed")
+        self.get_rules = stack.enter_context(patch.object(requests, "get", return_value=self.rules))
+        stack.enter_context(patch.object(crawler.time, "monotonic", side_effect=lambda: self.clock))
+        stack.enter_context(patch.object(crawler.time, "sleep", side_effect=self.advance))
+        self.send = stack.enter_context(patch.object(requests.Session, "send"))
+        self.send.return_value = SimpleNamespace(status_code=200)
+        self.url = "https://topwar.ru/123-test.html"
+
+    def advance(self, seconds):
+        self.clock += seconds
+
+    def test_site_delay_and_cache(self):
+        self.session.get(self.url)
+        first = self.clock
+        self.session.get(self.url)
+        self.assertEqual(self.clock - first, 3)
+        self.get_rules.assert_called_once()
+
+    def test_local_delay_and_independent_hosts(self):
+        self.rules.content = b"User-agent: *\nCrawl-delay: 1"
+        wiki = "https://ru.wikipedia.org/wiki/Test"
+        self.assertEqual(self.session.delay_for(self.url), 1.5)
+        self.assertEqual(self.session.delay_for(wiki), 1)
+        self.session.get(wiki)
+        self.session.get(self.url)
+        self.assertEqual(self.clock, 1.5)
+
+    def test_fractional_delay_and_specific_agent(self):
+        self.rules.content = b"User-agent: MAI-InfoSearch\nCrawl-delay: 2.5\nUser-agent: *\nCrawl-delay: 1"
+        self.assertEqual(self.session.delay_for(self.url), 3)
+
+    def test_request_rate(self):
+        self.rules.content = b"User-agent: *\nRequest-rate: 2/10"
+        self.assertEqual(self.session.delay_for(self.url), 5)
+
+    def test_robots_disabled(self):
+        self.session.respect_robots = False
+        self.assertEqual(self.session.delay_for("https://example.org/"), 0.5)
+        self.get_rules.assert_not_called()
+
+    def test_missing_robots(self):
+        self.rules.status_code = 404
+        self.assertTrue(self.session.allowed(self.url))
+        self.assertEqual(self.session.delay_for(self.url), 1.5)
+
+    def test_disallowed_url_is_not_requested(self):
+        with self.assertRaises(crawler.RobotsDenied):
+            crawler.request_with_retries(self.session, "https://topwar.ru/closed")
+        self.send.assert_not_called()
+
+    def test_retry_respects_long_crawl_delay(self):
+        self.rules.content = b"User-agent: *\nCrawl-delay: 8"
+        self.send.side_effect = [requests.ConnectionError(), SimpleNamespace(status_code=200)]
+        crawler.request_with_retries(self.session, self.url)
+        self.assertEqual(self.clock, 16)
 
 
 class CrawlerTests(unittest.TestCase):
@@ -99,15 +169,18 @@ class CrawlerTests(unittest.TestCase):
             self.assertEqual(crawler.parse_article_response(response, "https://example.org/123"),
                              ("article text", "title", "author", None))
 
-    def test_state_round_trip(self):
+    def test_import_old_queue_once(self):
+        queue = [("https://topwar.ru/123-test.html", "source")]
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "crawler_state.pkl"
+            path.write_bytes(pickle.dumps({"queue": queue, "saved_count": 100}))
+            frontier = Mock()
+            frontier.resume.side_effect = [None, []]
+            frontier.add.side_effect = list
             with patch.object(crawler, "STATE_FILE", path):
-                crawler.save_state(deque([("https://biomolecula.ru/articles/test", "source")]), 105162)
-                state = crawler.load_state()
-                self.assertEqual(state["saved_count"], 105162)
-                self.assertEqual(len(state["queue"]), 1)
-                self.assertFalse(path.with_suffix(".pkl.tmp").exists())
+                self.assertEqual(crawler.prepare_queue(frontier, {}, Mock(), init_only=True), queue)
+                self.assertEqual(crawler.prepare_queue(frontier, {}, Mock(), init_only=True), [])
+            frontier.add.assert_called_once()
 
     def test_html_fallback_without_jsonld(self):
         html = '''<nav><p>menu</p></nav><article><h1>Title</h1>
@@ -164,11 +237,11 @@ class CrawlerTests(unittest.TestCase):
 
         config = {"logic": {"max_documents": 100, "respect_robots_txt": False,
                             "delay_seconds": 1.0, "domain_delays": {"ru.wikipedia.org": 0.5}}}
-        with tempfile.TemporaryDirectory() as directory, ExitStack() as stack:
-            stack.enter_context(patch.object(crawler, "STATE_FILE", Path(directory) / "state.pkl"))
-            crawler.save_state(urls, 0)
+        with ExitStack() as stack:
+            frontier = stack.enter_context(patch.object(crawler, "Frontier")).return_value
+            frontier.resume.return_value = list(urls)
             stack.enter_context(patch.object(crawler, "load_config", return_value=config))
-            stack.enter_context(patch.object(crawler, "connect", return_value=Mock()))
+            stack.enter_context(patch.object(crawler, "connect", return_value=MagicMock()))
             stack.enter_context(patch.object(crawler, "create_tables"))
             stack.enter_context(patch.object(crawler, "count_documents", return_value=0))
             stack.enter_context(patch.object(crawler, "document_exists", return_value=False))
@@ -184,6 +257,8 @@ class CrawlerTests(unittest.TestCase):
         self.assertEqual(calls, [(wiki + "A", 0), (topwar, 0),
                                  (wiki + "B", 0.5), (topwar, 4)])
         self.assertEqual(store.call_count, 3)
+        frontier.finish.assert_any_call(topwar, "retry", status="pending", error="HTTP 429")
+        frontier.finish.assert_any_call(stale, "filtered")
 
     def test_retry_after_accepts_http_date_and_has_default_pause(self):
         response = SimpleNamespace(headers={"Retry-After": "Thu, 01 Jan 1970 00:01:00 GMT"})
@@ -195,12 +270,12 @@ class CrawlerTests(unittest.TestCase):
     def test_network_outage_preserves_current_and_remaining_urls(self):
         queue = [("https://www.techinsider.ru/science/123/", "source"),
                  ("https://www.techinsider.ru/science/456/", "source")]
-        with tempfile.TemporaryDirectory() as directory, ExitStack() as stack:
-            stack.enter_context(patch.object(crawler, "STATE_FILE", Path(directory) / "state.pkl"))
-            crawler.save_state(deque(queue), 100)
+        with ExitStack() as stack:
+            frontier = stack.enter_context(patch.object(crawler, "Frontier")).return_value
+            frontier.resume.return_value = list(queue)
             stack.enter_context(patch.object(crawler, "load_config", return_value={
                 "logic": {"max_documents": 200000, "respect_robots_txt": False}}))
-            connection = stack.enter_context(patch.object(crawler, "connect", return_value=Mock()))
+            connection = stack.enter_context(patch.object(crawler, "connect", return_value=MagicMock()))
             stack.enter_context(patch.object(crawler, "create_tables"))
             stack.enter_context(patch.object(crawler, "count_documents", return_value=100))
             stack.enter_context(patch.object(crawler, "document_exists", return_value=False))
@@ -209,35 +284,28 @@ class CrawlerTests(unittest.TestCase):
                                            side_effect=requests.ConnectionError("DNS failure")))
             update = stack.enter_context(patch.object(crawler, "run_update_phase"))
             crawler.main("unused.yaml")
-            self.assertEqual(crawler.load_state(), {"queue": queue, "saved_count": 100})
+            frontier.finish.assert_called_once_with(queue[0][0], "retry", status="pending", error="DNS failure")
             connection.return_value.close.assert_called_once()
             update.assert_not_called()
 
-    def test_rescan_merges_old_queue_and_new_articles_with_backup(self):
-        old_url = "https://www.techinsider.ru/science/123/"
-        new_url = "https://www.techinsider.ru/science/456/"
-        with tempfile.TemporaryDirectory() as directory:
-            path = Path(directory) / "crawler_state.pkl"
-            with patch.object(crawler, "STATE_FILE", path):
-                crawler.save_state(deque([(old_url, "source")]), 100)
-                original = path.read_bytes()
-                with patch.object(crawler, "collect_urls", return_value=deque([
-                    (old_url, "source"), (new_url, "source"),
-                    ("https://images.techinsider.ru/123.jpg", "source")])):
-                    queue = crawler.refresh_queue({}, Mock(), crawler.load_state())
-                self.assertEqual(list(queue), [(old_url, "source"), (new_url, "source")])
-                backups = list(Path(directory).glob("crawler_state.backup-*.pkl"))
-                self.assertEqual(len(backups), 1)
-                self.assertEqual(backups[0].read_bytes(), original)
-                self.assertEqual(path.read_bytes(), original)
+    def test_rescan_adds_new_articles_to_database(self):
+        old = ("https://topwar.ru/123-old.html", "source")
+        new = ("https://topwar.ru/456-new.html", "source")
+        frontier = Mock()
+        frontier.resume.return_value = [old]
+        frontier.add.side_effect = lambda urls: list(dict.fromkeys([old, *urls]))
+        with patch.object(crawler, "collect_urls", return_value=deque([
+                old, new, ("https://topwar.ru/123.jpg", "source")])):
+            queue = crawler.prepare_queue(frontier, {}, Mock(), rescan=True)
+        self.assertEqual(queue, [old, new])
 
     def test_rescan_keeps_pending_articles_if_sitemaps_are_unavailable(self):
-        url = "https://www.techinsider.ru/science/123/"
-        with tempfile.TemporaryDirectory() as directory, \
-             patch.object(crawler, "STATE_FILE", Path(directory) / "state.pkl"), \
-             patch.object(crawler, "collect_urls", return_value=deque()):
-            queue = crawler.refresh_queue({}, Mock(), {"queue": [(url, "source")]})
-            self.assertEqual(list(queue), [(url, "source")])
+        queue = [("https://topwar.ru/123-old.html", "source")]
+        frontier = Mock()
+        frontier.resume.return_value = queue
+        frontier.add.return_value = queue
+        with patch.object(crawler, "collect_urls", return_value=deque()):
+            self.assertEqual(crawler.prepare_queue(frontier, {}, Mock(), rescan=True), queue)
 
 
 if __name__ == "__main__":

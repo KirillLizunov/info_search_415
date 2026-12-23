@@ -65,4 +65,17 @@ python3 -m venv .venv
 ./project.sh upgrade --no-build
 ```
 
-Экспорт из PostgreSQL выгружает четырёхколоночный UTF-8 TSV в порядке исходных ID. При построении индекса сохраняются заголовок и ссылка на публикацию. Статистика базы выводится командой `./project.sh stats`. Команда `./project.sh collect` запускает краулер и продолжает обход с сохранённой очереди, если доступен файл `crawler_state.pkl`.
+Экспорт из PostgreSQL выгружает четырёхколоночный UTF-8 TSV в порядке исходных ID. При построении индекса сохраняются заголовок и ссылка на публикацию. Статистика базы выводится командой `./project.sh stats`. Команда `./project.sh collect` продолжает обход по очереди `public.frontier`. Статьи хранятся в `public.documents`. Если таблица очереди пуста, при первом запуске робот переносит адреса из `crawler_state.pkl`, когда этот файл доступен. Для переноса без сетевого обхода выполни `./project.sh collect --init-queue`.
+
+## Задержки краулера
+
+Команда `./project.sh collect` запускает [краулер ЛР2](lab02/crawler.py). В [config.yaml](config.yaml) параметр `logic.domain_delays` задаёт интервал для каждого домена в секундах. Для сайтов без отдельной настройки действует `logic.delay_seconds`. При включённом `respect_robots_txt` робот проверяет доступ к URL и выбирает наибольший интервал из локальной настройки, `Crawl-delay` и интервала по `Request-rate`. Дробный `Crawl-delay` округляется вверх до целой секунды. При первом обращении к сайту робот выводит выбранную задержку в терминал.
+
+## Просмотр таблиц в терминале macOS
+
+```sh
+psql -d mai_ir_history -c '\dt public.*'
+psql -d mai_ir_history -c '\d public.documents'
+psql -d mai_ir_history -c '\d public.frontier'
+psql -d mai_ir_history -c "SELECT status, count(*) FROM public.frontier GROUP BY status;"
+```

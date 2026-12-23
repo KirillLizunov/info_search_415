@@ -1,8 +1,9 @@
 # Моя задача в этом файле — Единый доступ к config.yaml и секретам из .env.
-# Я читаю части файла так: load_config проверяет секции; get_database_config добавляет пароль; get_collection_config наследует общие лимиты.
+# Я читаю части файла так: load_config проверяет секции; get_database_config добавляет пароль.
 # Команды запуска и структура проекта: README.md.
 
 from pathlib import Path
+import math
 import os
 
 import yaml
@@ -35,6 +36,14 @@ def load_config(config_path: str) -> dict:
     if "logic" not in config:
         raise ValueError("В config.yaml отсутствует секция 'logic'.")
 
+    logic = config["logic"]
+    delays = logic.get("domain_delays", {})
+    if not isinstance(delays, dict):
+        raise ValueError("logic.domain_delays должен содержать задержки по доменам.")
+    for name, value in [("delay_seconds", logic.get("delay_seconds", 1)), *delays.items()]:
+        if type(value) not in (int, float) or not math.isfinite(value) or value < 0:
+            raise ValueError(f"Недопустимая задержка для {name}: {value}")
+
     return config
 
 
@@ -55,16 +64,3 @@ def get_database_config(config: dict) -> dict:
         if os.getenv(variable):
             options[name] = os.environ[variable]
     return options
-
-
-# Копируем секцию collection: частные значения имеют приоритет, отсутствующие лимиты наследуются из logic.
-def get_collection_config(config: dict) -> dict:
-    """Настройки расширенного сбора из единого конфига, без изменения входа."""
-    section = config.get("collection")
-    if not isinstance(section, dict):
-        raise ValueError("В config.yaml отсутствует секция 'collection'.")
-    result = dict(section)
-    logic = config["logic"]
-    result.setdefault("max_documents", logic["max_documents"])
-    result.setdefault("delay_seconds", logic["delay_seconds"])
-    return result

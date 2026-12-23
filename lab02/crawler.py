@@ -14,16 +14,16 @@
 # 6) скачиваем HTML;
 # 7) извлекаем чистый текст и метаданные;
 # 8) сохраняем документ в БД;
-# 9) периодически сохраняем состояние краулера;
+# 9) фиксируем результат обработки URL в таблице frontier;
 # 10) после основного обхода проверяем старые документы на изменения.
 
 from __future__ import annotations
 
 import hashlib
 import argparse
-import shutil
 
 import json
+import math
 
 import pickle
 
@@ -37,7 +37,6 @@ import time
 
 from collections import deque
 from email.utils import parsedate_to_datetime
-from typing import Iterable
 
 from pathlib import Path
 
@@ -64,6 +63,7 @@ from src.config import load_config
 
 from src.db import (
 
+    Frontier,
     connect,
 
     count_documents,
@@ -74,8 +74,7 @@ from src.db import (
 
 )
 
-# Файл состояния краулера: оставшаяся очередь + число сохранённых документов.
-# Благодаря нему после Ctrl+C можно продолжить с нужного места.
+# Старый файл нужен для первого переноса очереди в PostgreSQL.
 STATE_FILE = PROJECT_ROOT / "crawler_state.pkl"
 
 # URL: нормализация
@@ -238,10 +237,14 @@ def request_with_retries(session, url: str, *, retry_429: bool = True, **kwargs)
             if (retry_429 and response.status_code == 429) or 500 <= response.status_code < 600:
                 response.raise_for_status()
             return response
-        except requests.RequestException:
+        except RobotsDenied:
+            raise
+        except requests.RequestException as error:
             if attempt == 2:
                 raise
             delay = 5 * (attempt + 1)
+            if error.response is not None and error.response.status_code == 429:
+                delay = max(delay, retry_after_seconds(error.response))
             print(f"[retry] Повтор запроса через {delay} с: {url}")
             time.sleep(delay)
 
@@ -301,68 +304,88 @@ def fetch_sitemap_urls(
 
         return []
 
-# Кэш robots.txt, чтобы не скачивать один и тот же файл перед каждой страницей.
-robots_cache: dict[str, RobotFileParser | None] = {}
+class RobotsDenied(requests.RequestException):
+    """Сайт запретил обход указанного адреса."""
 
-# Проверка robots.txt
-def allowed_by_robots(
 
-    url: str,
+class CrawlerSession(requests.Session):
+    """Применяет правила сайта ко всем запросам робота, включая перенаправления."""
 
-    user_agent: str,
+    def __init__(self, logic):
+        super().__init__()
+        self.headers["User-Agent"] = logic.get("user_agent", "MAI-InfoSearch")
+        self.respect_robots = logic.get("respect_robots_txt", True)
+        self.delay_seconds = logic.get("delay_seconds", 1)
+        self.domain_delays = logic.get("domain_delays", {})
+        self.robots_cache = {}
+        self.ready_at = {}
 
-) -> bool:
+    def robots(self, url):
+        if not self.respect_robots:
+            return None
 
-    """
+        parsed = urlparse(url)
+        root = f"{parsed.scheme}://{parsed.netloc}"
+        if root not in self.robots_cache:
+            parser = RobotFileParser(f"{root}/robots.txt")
+            try:
+                # Отдельный запрос исключает повторный вызов проверки robots.txt.
+                response = requests.get(parser.url, headers={"User-Agent": self.headers["User-Agent"]},
+                                        timeout=30)
+                if response.status_code in (401, 403):
+                    parser.disallow_all = True
+                elif response.status_code == 404:
+                    parser.allow_all = True
+                else:
+                    response.raise_for_status()
+                    # RobotFileParser принимает только целые секунды.
+                    lines = response.content.decode("utf-8-sig", errors="replace").splitlines()
+                    for i, line in enumerate(lines):
+                        match = re.fullmatch(r"\s*Crawl-delay\s*:\s*(\d*\.\d+)\s*(?:#.*)?", line, re.I)
+                        if match:
+                            lines[i] = f"Crawl-delay: {math.ceil(float(match[1]))}"
+                    parser.parse(lines)
+            except requests.RequestException as error:
+                print(f"[robots] Не удалось получить {parser.url}: {error}")
+                parser = None
+            self.robots_cache[root] = parser
+            host = parsed.hostname
+            delay = self.effective_delay(host, parser)
+            self.ready_at[host] = time.monotonic() + delay
+            print(f"[robots] {host}: интервал между запросами {delay:g} с")
+        return self.robots_cache[root]
 
-    Проверяет разрешение robots.txt.
+    def allowed(self, url):
+        parser = self.robots(url)
+        return parser is None or parser.can_fetch(self.headers["User-Agent"], url)
 
-    """
+    def delay_for(self, url):
+        """Берём большую из локальной задержки и ограничений сайта."""
+        host = urlparse(url).hostname
+        return self.effective_delay(host, self.robots(url))
 
-    parsed = urlparse(url)
+    def effective_delay(self, host, parser):
+        local = self.domain_delays.get(host, self.delay_seconds)
+        if parser is None:
+            return local
 
-    domain_root = (
+        agent = self.headers["User-Agent"]
+        rate = parser.request_rate(agent)
+        interval = rate.seconds / rate.requests if rate and rate.requests else 0
+        return max(local, parser.crawl_delay(agent) or 0, interval)
 
-        f"{parsed.scheme or 'https'}://{parsed.netloc}"
+    def send(self, request, **kwargs):
+        url = request.url
+        if not self.allowed(url):
+            raise RobotsDenied(f"Обход запрещён в robots.txt: {url}")
 
-    )
+        host = urlparse(url).hostname
+        wait = self.ready_at.get(host, 0) - time.monotonic()
+        if wait > 0:
+            time.sleep(wait)
+        self.ready_at[host] = time.monotonic() + self.delay_for(url)
+        return super().send(request, **kwargs)
 
-    if domain_root not in robots_cache:
-
-        parser = RobotFileParser()
-
-        parser.set_url(
-
-            f"{domain_root}/robots.txt"
-
-        )
-
-        try:
-
-            parser.read()
-
-            robots_cache[domain_root] = parser
-
-        except Exception as error:
-
-            print(
-
-                f"[robots] Не удалось получить "
-
-                f"robots.txt для {domain_root}: {error}"
-
-            )
-
-            robots_cache[domain_root] = None
-
-    parser = robots_cache[domain_root]
-
-    if parser is None:
-
-        return True
-
-    # True = нашему User-Agent разрешено скачивать этот URL.
-    return parser.can_fetch(user_agent, url)
 
 # Метаданные: title / author / publish_date
 # Сначала JSON-LD, затем запасные варианты под конкретный сайт.
@@ -1049,11 +1072,11 @@ def store_document(
 
     etag: str | None,
 
-) -> None:
+) -> bool:
 
     """
 
-    Сохраняет документ в PostgreSQL.
+    Добавляет документ в текущую транзакцию.
 
     """
 
@@ -1137,17 +1160,18 @@ def store_document(
 
         )
 
-    conn.commit()
+        # Транзакцию завершает frontier.finish вместе с изменением статуса.
+        return cursor.rowcount == 1
 
 # Построение очереди URL из sitemap.
 # После сбора URL источники чередуются для баланса корпуса.
-def wikipedia_category_urls(start_url, session, logic):
-    """Use categorymembers pagination; subcategory traversal is implemented by the persistent collector."""
+def wikipedia_category_urls(start_url, session):
+    """Читает страницы категории Википедии с постраничной выдачей."""
     title = unquote(urlparse(start_url).path).removeprefix("/wiki/")
     params = dict(action="query", list="categorymembers", cmtitle=title, cmtype="page",
                   cmnamespace=0, cmlimit=500, format="json")
     endpoint = "https://ru.wikipedia.org/w/api.php"
-    if logic.get("respect_robots_txt", True) and not allowed_by_robots(endpoint, logic["user_agent"]):
+    if not session.allowed(endpoint):
         return []
     urls = []
     while True:
@@ -1160,7 +1184,6 @@ def wikipedia_category_urls(start_url, session, logic):
         if "continue" not in data:
             return urls
         params.update(data["continue"])
-        time.sleep(logic.get("delay_seconds", 1.0))
 
 
 def collect_urls(
@@ -1194,7 +1217,7 @@ def collect_urls(
 
         for start_url in source["start_urls"]:
             if urlparse(start_url).hostname == "ru.wikipedia.org":
-                pages = wikipedia_category_urls(start_url, session, logic)
+                pages = wikipedia_category_urls(start_url, session)
                 source_urls.extend(url for url in pages if url not in seen and qualifies_as_article(url))
                 seen.update(pages)
                 continue
@@ -1327,10 +1350,6 @@ class SourceQueues:
     def __bool__(self):
         return bool(self.queues)
 
-    def __iter__(self):
-        for queue in self.queues.values():
-            yield from queue
-
     def next_host(self):
         return min(self.queues, key=self.ready_at.__getitem__)
 
@@ -1359,59 +1378,21 @@ def retry_after_seconds(response) -> float:
     return 60.0
 
 
-# Сохранение состояния краулера
-def save_state(
+class QueueReader(pickle.Unpickler):
+    """В старом файле очереди достаточно списков, кортежей и простых значений."""
 
-    queue: Iterable[tuple[str, str]],
+    def find_class(self, module, name):
+        raise pickle.UnpicklingError("Неизвестный объект в файле очереди")
 
-    saved_count: int,
 
-) -> None:
-
-    """
-
-    Сохраняет состояние робота на диск.
-
-    """
-
-    state = {
-
-        # deque сохраняем как обычный список.
-        "queue": list(queue),
-
-        "saved_count": saved_count,
-
-    }
-
-    temporary_state = STATE_FILE.with_suffix(".pkl.tmp")
-    with temporary_state.open("wb") as file:
-
-        pickle.dump(
-
-            state,
-
-            file,
-
-        )
-
-    temporary_state.replace(STATE_FILE)
-
-# Восстановление состояния краулера
 def load_state():
-
-    """
-
-    Восстанавливает состояние робота.
-
-    """
-
+    """Читает старую очередь при первом запуске с пустой таблицей."""
     if not STATE_FILE.exists():
-
         return None
 
     with STATE_FILE.open("rb") as file:
+        return QueueReader(file).load()
 
-        return pickle.load(file)
 
 # MD5-хеш полезного содержимого документа.
 # HTML не включён, чтобы изменения рекламы/разметки не считались
@@ -1480,12 +1461,6 @@ def run_update_phase(
     """
 
     logic = config["logic"]
-
-    delay_seconds = float(
-
-        logic.get("delay_seconds", 1)
-
-    )
 
     update_interval = int(
 
@@ -1667,8 +1642,6 @@ def run_update_phase(
 
             conn.commit()
 
-            time.sleep(delay_seconds)
-
             continue
 
         # 304 Not Modified: сервер подтвердил, что документ не изменился.
@@ -1708,8 +1681,6 @@ def run_update_phase(
 
             conn.commit()
 
-            time.sleep(delay_seconds)
-
             continue
 
         if response.status_code != 200:
@@ -1748,8 +1719,6 @@ def run_update_phase(
 
             conn.commit()
 
-            time.sleep(delay_seconds)
-
             continue
 
         print("[update] HTTP 200: сравнение содержимого статьи.")
@@ -1773,13 +1742,11 @@ def run_update_phase(
 
             )
 
-            time.sleep(delay_seconds)
 
             continue
 
         article = parse_article_response(response, final_url)
         if article is None:
-            time.sleep(delay_seconds)
             continue
         new_clean_text, new_title, new_author, new_publish_date = article
 
@@ -1861,8 +1828,6 @@ def run_update_phase(
                 )
 
             conn.commit()
-
-            time.sleep(delay_seconds)
 
             continue
 
@@ -1970,7 +1935,6 @@ def run_update_phase(
 
         )
 
-        time.sleep(delay_seconds)
 
     print(
 
@@ -1985,157 +1949,64 @@ def run_update_phase(
 # ============================================================
 # MAIN — главный сценарий работы робота.
 # ============================================================
-def refresh_queue(config, session, state):
-    """Собирает ссылки заново, сохраняя резервную копию и остаток очереди."""
-    if STATE_FILE.exists():
-        backup = STATE_FILE.with_name(f"crawler_state.backup-{time.time_ns()}.pkl")
-        shutil.copy2(STATE_FILE, backup)
-        print(f"Резервная копия очереди: {backup}")
-    discovered = collect_urls(config, session)
-    queue = deque()
-    seen = set()
-    # Старые ссылки сохраняются даже при недоступности одного из sitemap.
-    for url, source in list((state or {}).get("queue", [])) + list(discovered):
-        url = normalize_url(url)
-        if url not in seen and qualifies_as_article(url):
-            seen.add(url)
-            queue.append((url, source))
-    return queue
+def prepare_queue(frontier, config, session, rescan=False, init_only=False):
+    """Восстанавливает очередь и при необходимости добавляет новые адреса."""
+    queue = frontier.resume()
+    if queue is None:
+        state = load_state()
+        if state:
+            print("Перенос очереди из crawler_state.pkl в PostgreSQL...")
+            queue = frontier.add(
+                (normalize_url(url), source) for url, source in state["queue"]
+                if qualifies_as_article(url)
+            )
+
+    if not init_only and (rescan or not queue):
+        print("Получение URL из sitemap...")
+        discovered = collect_urls(config, session)
+        queue = frontier.add(
+            (normalize_url(url), source) for url, source in discovered
+            if qualifies_as_article(url)
+        )
+
+    return queue or []
 
 
-def main(config_path: str, rescan: bool = False) -> None:
+def main(config_path: str, rescan: bool = False, init_only: bool = False) -> None:
 
     config = load_config(config_path)
 
     logic = config["logic"]
 
-    delay_seconds = float(
-
-        logic.get("delay_seconds", 1)
-
-    )
-
-    domain_delays = logic.get("domain_delays", {})
-
-    max_documents = int(
-
-        logic.get("max_documents", 100)
-
-    )
-
-    user_agent = logic.get(
-
-        "user_agent",
-
-        "MAI-InfoSearch",
-
-    )
-
-    respect_robots = bool(
-
-        logic.get(
-
-            "respect_robots_txt",
-
-            True,
-
-        )
-
-    )
+    max_documents = int(logic.get("max_documents", 100))
 
     conn = connect(config)
 
-    create_tables(conn)
+    session = CrawlerSession(logic)
 
-    # Одна Session переиспользуется для всех запросов и хранит User-Agent.
-    session = requests.Session()
-
-    session.headers.update(
-
-        {
-
-            "User-Agent": user_agent,
-
-        }
-
-    )
-
-    # Если есть crawler_state.pkl, продолжаем предыдущий запуск.
-    state = load_state()
-
-    if rescan:
+    try:
+        create_tables(conn)
+        frontier = Frontier(conn)
         saved_count = count_documents(conn)
-        if saved_count < max_documents:
-            print("Повторный сбор ссылок; сохранённые документы будут пропущены.")
-            try:
-                queue = refresh_queue(config, session, state)
-                save_state(queue, saved_count)
-            except BaseException:
-                conn.close()
-                raise
-        else:
-            queue = deque()
+        queue = prepare_queue(frontier, config, session, rescan,
+                              init_only or saved_count >= max_documents)
+        print(f"URL в очереди: {len(queue)}")
+        print(f"Документов уже сохранено: {saved_count}")
+        if init_only:
+            return
 
-    elif state:
+        # В памяти распределяем адреса по сайтам для независимых задержек.
+        pending = SourceQueues(queue)
+        queue.clear()
+        crawl(conn, frontier, pending, session, config, saved_count)
+    finally:
+        session.close()
+        conn.close()
 
-        print("Восстановление состояния...")
 
-        queue = deque(
-
-            (url, source) for url, source in state["queue"]
-            if qualifies_as_article(url)
-
-        )
-
-        saved_count = count_documents(conn)
-        removed_count = len(state["queue"]) - len(queue)
-        print(f"Из сохранённой очереди исключено не-статей: {removed_count}")
-        save_state(queue, saved_count)
-
-    else:
-
-        saved_count = count_documents(conn)
-
-        if saved_count < max_documents:
-
-            print(
-
-                "Получение URL из sitemap..."
-
-            )
-
-            queue = collect_urls(
-
-                config,
-
-                session,
-
-            )
-
-        else:
-
-            queue = deque()
-
-    print(
-
-        f"URL в очереди: {len(queue)}"
-
-    )
-
-    print(
-
-        f"Документов уже сохранено: "
-
-        f"{saved_count}"
-
-    )
-
-    pending = SourceQueues(queue)
-    queue.clear()
-    # Записываем исходный список задач, затем сохраняем прогресс раз в 10 секунд.
-    if pending and not state and not rescan:
-        save_state(pending, saved_count)
-    last_checkpoint = time.monotonic()
+def crawl(conn, frontier, pending, session, config, saved_count):
+    logic = config["logic"]
+    max_documents = int(logic.get("max_documents", 100))
 
     # Флаг мягкой остановки по Ctrl+C.
     interrupted = False
@@ -2160,16 +2031,9 @@ def main(config_path: str, rescan: bool = False) -> None:
 
         )
 
-    signal.signal(
-
-        signal.SIGINT,
-
-        handle_interrupt,
-
-    )
+    previous_handler = signal.signal(signal.SIGINT, handle_interrupt)
 
     try:
-
         while (
 
             pending
@@ -2190,39 +2054,27 @@ def main(config_path: str, rescan: bool = False) -> None:
 
             url, source_name = pending.pop(host)
 
+            if not frontier.claim(url):
+                continue
+
             if not qualifies_as_article(url):
+                frontier.finish(url, "filtered")
                 continue
 
-            if document_exists(
-
-                conn,
-
-                url,
-
-            ):
-
+            with conn:
+                existing = document_exists(conn, url)
+            if existing:
+                frontier.finish(url, "existing")
                 continue
 
-            if (
-
-                respect_robots
-
-                and not allowed_by_robots(
-
-                    url,
-
-                    user_agent,
-
-                )
-
-            ):
-
+            if not session.allowed(url):
                 print(
 
                     f"[robots] Запрещено: {url}"
 
                 )
 
+                frontier.finish(url, "robots")
                 continue
 
             print(
@@ -2245,6 +2097,10 @@ def main(config_path: str, rescan: bool = False) -> None:
 
                 )
 
+            except RobotsDenied as error:
+                print(f"[robots] {error}")
+                frontier.finish(url, "robots")
+                continue
             except requests.RequestException as error:
 
                 print(
@@ -2253,13 +2109,14 @@ def main(config_path: str, rescan: bool = False) -> None:
 
                 )
 
-                pending.put_back(host, (url, source_name))
+                frontier.finish(url, "retry", status="pending", error=str(error))
                 print("Соединение не восстановилось. Очередь сохранится; повторите запуск позже.")
                 return
 
-            delay = float(domain_delays.get(host, delay_seconds))
+            delay = session.delay_for(url)
             if response.status_code == 429:
                 pause = max(delay, retry_after_seconds(response))
+                frontier.finish(url, "retry", status="pending", error="HTTP 429")
                 pending.put_back(host, (url, source_name))
                 pending.ready_at[host] = time.monotonic() + pause
                 print(f"[HTTP 429] {host}: пауза {pause:.1f} с")
@@ -2278,6 +2135,7 @@ def main(config_path: str, rescan: bool = False) -> None:
 
                 )
 
+                frontier.finish(url, "http", status="error", error=f"HTTP {response.status_code}")
                 continue
 
             final_url = normalize_url(
@@ -2300,17 +2158,19 @@ def main(config_path: str, rescan: bool = False) -> None:
 
                 )
 
+                frontier.finish(url, "redirect")
                 continue
 
             # Из HTML выделяем только полезный текст статьи.
             article = parse_article_response(response, final_url)
             if article is None:
+                frontier.finish(url, "empty")
                 continue
             clean_text, title, author, publish_date = article
 
             timestamp = int(time.time())
 
-            store_document(
+            inserted = store_document(
 
                 conn=conn,
 
@@ -2346,42 +2206,21 @@ def main(config_path: str, rescan: bool = False) -> None:
 
             )
 
-            # Документ успешно сохранён.
-            saved_count += 1
+            frontier.finish(url, "new" if inserted else "existing")
+            if inserted:
+                saved_count += 1
 
-            if time.monotonic() - last_checkpoint >= 10:
-                save_state(pending, saved_count)
-                last_checkpoint = time.monotonic()
+    except BaseException:
+        if not conn.closed:
+            conn.rollback()
+            frontier.reset_interrupted()
+        raise
 
     finally:
+        signal.signal(signal.SIGINT, previous_handler)
 
-        if interrupted:
-
-            save_state(
-
-                pending,
-
-                saved_count,
-
-            )
-
-            print(
-
-                "\nСостояние сохранено."
-
-            )
-
-        elif not pending or saved_count >= max_documents:
-
-            if STATE_FILE.exists():
-
-                STATE_FILE.unlink()
-
-        else:
-            # Сохраняем продвижение очереди и при неожиданной ошибке.
-            save_state(pending, saved_count)
-
-        conn.close()
+    if interrupted:
+        print("\nСостояние сохранено.")
 
     print(
 
@@ -2418,9 +2257,12 @@ def main(config_path: str, rescan: bool = False) -> None:
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Скачивание корпуса статей")
     parser.add_argument("config", help="Путь к config.yaml")
-    parser.add_argument("--rescan", action="store_true",
+    modes = parser.add_mutually_exclusive_group()
+    modes.add_argument("--init-queue", action="store_true",
+                       help="Перенести сохранённую очередь в PostgreSQL без сетевого обхода")
+    modes.add_argument("--rescan", action="store_true",
                         help="Повторно собрать sitemap и дополнить сохранённую очередь")
-    parser.add_argument("--update-only", action="store_true", help="Только повторная проверка сохранённых статей, без обхода")
+    modes.add_argument("--update-only", action="store_true", help="Только повторная проверка сохранённых статей, без обхода")
     parser.add_argument("--limit", type=int, default=3, help="Число статей в режиме --update-only")
     parser.add_argument("--update-interval", type=int, default=None, help="Интервал проверки в секундах только на этот запуск")
     args = parser.parse_args()
@@ -2432,8 +2274,7 @@ if __name__ == "__main__":
             config['logic']['update_interval_seconds'] = args.update_interval
         conn = connect(config)
         try:
-            with requests.Session() as session:
-                session.headers['User-Agent'] = config['logic'].get('user_agent', 'MAI-InfoSearch/2026 educational crawler')
+            with CrawlerSession(config["logic"]) as session:
                 print(f"Повторная проверка: максимум {args.limit} статей; интервал {config['logic'].get('update_interval_seconds', 604800)} с.")
                 run_update_phase(conn, config, session, document_limit=args.limit)
         except KeyboardInterrupt:
@@ -2442,4 +2283,4 @@ if __name__ == "__main__":
         finally:
             conn.close()
     else:
-        main(args.config, rescan=args.rescan)
+        main(args.config, rescan=args.rescan, init_only=args.init_queue)

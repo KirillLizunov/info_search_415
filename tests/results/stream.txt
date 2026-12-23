@@ -6,6 +6,6 @@ test_preprocessing_matches_existing_clis (__main__.StreamTests.test_preprocessin
 test_unicode_paths (__main__.StreamTests.test_unicode_paths) ... ok
 
 ----------------------------------------------------------------------
-Ran 6 tests in 1.238s
+Ran 6 tests in 0.107s
 
 OK

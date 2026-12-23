@@ -9,6 +9,7 @@
 `--profile` добавляет время и счётчики. Обычная выдача без профилирования воспроизводима.
 
 Измерения с отдельными обучающим и тестовым пулами: `tools/benchmark_advanced.py`.
-Результат: `results/advanced/skip_benchmark.json`. Меньшее число сравнений не подменяет замер времени.
+Результат: `results/advanced/skip_benchmark.json`. Сохранённый замер выводится командой `.venv/bin/python tools/figure.py 18`.
+На обучающей выборке выбран шаг 32. Рабочая таблица `data/advanced/skips.ir` построена с `stride=0`, то есть шаг зависит от корня из DF. Параметры записаны в `results/advanced/skips.json`.
 
-Проверки на C++: `tests_lr7_13/extensions.cpp`. Запуск из корня: `build/tests_lr7_13/extensions_cpp`. Настоящий словарь: `build/tests_lr7_13/extensions_cpp --lemma-demo`.
+Проверки на C++: `tests_lr7_13/extensions.cpp`. Запуск из корня: `build/tests_lr7_13/extensions_cpp`.

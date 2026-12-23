@@ -1,7 +1,7 @@
 # ЛР4. Стемминг
 
 `funcs/stemmer.cpp` — самостоятельная реализация русского Snowball/Porter на C++ без STL.
-Примеры: `чтение → чтен`, `клетки → клетк`; `клеток` остаётся `клеток`.
+Примеры из тестов — `отряд → отряд`, `отряды → отряд`, `покинули → покинул`.
 Основа не обязана быть словарным словом. Словарная лемматизация реализована отдельно в новом режиме: см. [README](../README.md).
 
 Малый пример из корня: `build/labs_3_5/stemming INPUT.tokens OUTPUT.stems [STOPLIST]`.
@@ -17,4 +17,5 @@
 Результаты — `results_snowball`; `review_10000/review_10000.csv` — неизменённые исторические оценки.
 Они основаны на ИИ-разметке и не оценивают качество поиска на всём новом корпусе.
 
-Проверки на C++: `tests_lr7_13/extensions.cpp`. Запуск из корня: `build/tests_lr7_13/extensions_cpp`. Настоящий словарь: `build/tests_lr7_13/extensions_cpp --lemma-demo`.
+Тесты стеммера — `tests_lr3_4/unit/test_stemmer.cpp`. Запуск из корня — `./project.sh tests`.
+Для проверки лемматизации на словаре OpenCorpora — `./build/tests_lr7_13/extensions_cpp --lemma-demo`.

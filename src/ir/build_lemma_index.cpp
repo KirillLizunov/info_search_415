@@ -170,11 +170,11 @@ void demo() {
     join(texts, folder, "texts.tsv");
     join(dictionary, folder, "dictionary.tsv");
     join(output, folder, "output");
-    write(dictionary, "компьютерами\tкомпьютер\n");
+    write(dictionary, "отрядами\tотряд\n");
     const char *documents =
-        "1\tкомпьютер исследует искусственный интеллект\tПервый документ\thttps://example.org/1\n"
-        "2\tкомпьютерами изучают искусственный интеллект\tВторой документ\thttps://example.org/2\n"
-        "3\tкомпьютер и интеллект\tТретий документ\thttps://example.org/3\n";
+        "1\tотряд охраняет каменный мост\tПервый документ\thttps://example.org/1\n"
+        "2\tотрядами прикрыли каменный мост\tВторой документ\thttps://example.org/2\n"
+        "3\tотряд и мост\tТретий документ\thttps://example.org/3\n";
     write(tokens, documents);
     write(texts, documents);
     build_lemma_index(tokens, texts, dictionary, output, 1);
@@ -182,25 +182,25 @@ void demo() {
     ir::Index index;
     index.load(files.index);
     uint32_t id;
-    if (!index.vocabulary.find("компьютер", id))
+    if (!index.vocabulary.find("отряд", id))
         ir::fail("Demo: missing lemma");
     ir::Vec<ir::Posting> postings;
     index.read_postings(id, postings);
-    if (postings.size != 3 || index.vocabulary.find("компьютерами", id))
+    if (postings.size != 3 || index.vocabulary.find("отрядами", id))
         ir::fail("Demo: index not built from lemmas");
     // Координаты уже подключены при проверке конвейера; проверяю точные фразы.
     ir::Vec<uint32_t> phrase;
-    ir::exact_phrase(index, "искусственный интеллект", phrase);
+    ir::exact_phrase(index, "каменный мост", phrase);
     if (phrase.size != 2)
         ir::fail("Demo: wrong phrase result");
     ir::Vec<uint32_t> absent;
-    ir::exact_phrase(index, "искусственный неизвестнословоxyz интеллект", absent);
+    ir::exact_phrase(index, "каменный неизвестнословоxyz мост", absent);
     if (absent.size)
         ir::fail("Demo: partial phrase accepted");
-    std::puts("PASS: lemma computer has 3 postings; original wordform absent from term dictionary");
+    std::puts("PASS: lemma отряд has 3 postings; original wordform absent from term dictionary");
     std::puts("PASS: exact phrase has 2 documents; unknown phrase component gives 0");
     ir::SearchOptions options{};
-    ir::search(index, "компьютерами", options, stdout);
+    ir::search(index, "отрядами", options, stdout);
     std::printf("DEMO_OUTPUT: %s\n", output);
 }
 size_t number(const char *s) { // Проверяю числовой лимит памяти из командной строки.

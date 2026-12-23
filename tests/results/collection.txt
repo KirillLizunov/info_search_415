@@ -1,6 +1,6 @@
 .............................
 ----------------------------------------------------------------------
-Ran 29 tests in 0.161s
+Ran 29 tests in 0.154s
 
 OK
 [robots] topwar.ru: интервал между запросами 3 с
@@ -25,7 +25,7 @@ URL в очереди: 4
 Перенос очереди из crawler_state.pkl в PostgreSQL...
 URL в очереди: 2
 Документов уже сохранено: 100
-[101] https://www.techinsider.ru/science/123/
+[101] https://topwar.ru/123-test.html
 [request] Ошибка: DNS failure
 Соединение не восстановилось. Очередь сохранится; повторите запуск позже.
 [skip] Не HTML (image/jpeg): https://example.org/123
@@ -39,14 +39,14 @@ URL в очереди: 2
 [retry] Повтор запроса через 5 с: https://example.org
 
 Проверка обновлений: 1 документов
-[update] https://biomolecula.ru/articles/test
+[update] https://ru.wikipedia.org/wiki/Бородино
 [update] HTTP 200: сравнение содержимого статьи.
 [update] Содержимое не изменилось.
 
 Проверка завершена. Обновлено документов: 0
 
 Проверка обновлений: 1 документов
-[update] https://biomolecula.ru/articles/test
+[update] https://ru.wikipedia.org/wiki/Бородино
 [update] Документ не изменился (304).
 
 Проверка завершена. Обновлено документов: 0

@@ -51,10 +51,11 @@ heap sort и сливаются собственной минимальной к
 ненулевой exit code. `stats`/`verify` возвращают одинаковые полные счётчики;
 `verified:true` означает завершение глубокой проверки в этих командах.
 
-Без `--query` поисковик читает stdin по строкам и возвращает JSONL:
+Без `--query` поисковик читает stdin по строкам и возвращает JSONL.
+Пример одной строки для `./project.sh search --limit 1 'Бородино AND Наполеон'` на снимке от 15 декабря 2026 года.
 
 ```json
-{"query":"геном && !вирус","count":123,"total":123,"offset":0,"results":[{"id":"007","title":"Название","url":"https://example.invalid/007","score":0.0}]}
+{"query":"Бородино AND Наполеон","count":223,"total":223,"offset":0,"results":[{"id":"10191","title":"Клеветникам России","url":"https://ru.wikipedia.org/wiki/%D0%9A%D0%BB%D0%B5%D0%B2%D0%B5%D1%82%D0%BD%D0%B8%D0%BA%D0%B0%D0%BC_%D0%A0%D0%BE%D1%81%D1%81%D0%B8%D0%B8","score":0,"snippet_parts":[{"text":"него ответ: крах ","match":false},{"text":"Наполеона","match":true}],"snippet_prefix":true,"snippet_suffix":true}]}
 ```
 
 `count=total` — все совпадения до пагинации. `limit=0` возвращает только счётчик.

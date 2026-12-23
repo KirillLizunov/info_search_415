@@ -36,8 +36,8 @@ class ExtensionTests(unittest.TestCase):
         cls.temp = tempfile.TemporaryDirectory()
         cls.folder = Path(cls.temp.name)
         cls.dictionary = cls.folder/'dictionary.tsv'
-        cls.dictionary.write_text('клетки\tклетка\nклетку\tклетка\nкота\tкот\nёлки\tелка\nелки\tелка\n',encoding='utf-8')
-        texts = ['кот кот дом','кот дом','дом кот','кот большой дом','кот','клетки иммунитет','клетка иммунитет','','007 кота']
+        cls.dictionary.write_text('лодки\tлодка\nлодку\tлодка\nкота\tкот\nзнамёна\tзнамя\nзнамена\tзнамя\n',encoding='utf-8')
+        texts = ['кот кот дом','кот дом','дом кот','кот большой дом','кот','лодки флота','лодка флота','','0255 кота']
         cls.tokens = cls.folder/'tokens.tsv'
         cls.tokens.write_text(''.join(f'{i+1}\t{text}\tЗаголовок {i+1}\thttps://example.org/{i+1}\n' for i,text in enumerate(texts)),encoding='utf-8')
         cls.texts = cls.folder/'texts.tsv'
@@ -67,16 +67,16 @@ class ExtensionTests(unittest.TestCase):
     def ids(self,query,*extra):
         return [r['id'] for r in self.search(query,*extra)['results']]
 
-    # Проверяю именно словарную форму: клетку нахожу вместе с клетка/клетки, кота — вместе с кот.
+    # Проверяю именно словарную форму: лодку нахожу вместе с лодка/лодки, кота — вместе с кот.
     def test_lemma_is_dictionary_form_not_stem(self):
-        self.assertEqual(self.ids('клетку'),['6','7'])
+        self.assertEqual(self.ids('лодку'),['6','7'])
         self.assertEqual(self.ids('кота'),['1','2','3','4','5','9'])
-        self.assertIn('клетка',self.lemmas.read_text(encoding='utf-8'))
+        self.assertIn('лодка',self.lemmas.read_text(encoding='utf-8'))
 
-    # Проверяю сохранение числа документов и токена 007; для неизвестного термина ожидаю пустую выдачу.
+    # Проверяю сохранение числа документов и токена 0255; для неизвестного термина ожидаю пустую выдачу.
     def test_occurrences_and_identifiers_preserved(self):
         self.assertEqual(self.lemma_stats['documents'],9)
-        self.assertEqual(self.ids('007'),['9'])
+        self.assertEqual(self.ids('0255'),['9'])
         self.assertEqual(self.ids('несуществующийтермин'),[])
 
     # Для фразы «кот дом» ожидаю только документы 1 и 2: раздельные слова и частичная фраза не подходят.
@@ -92,10 +92,10 @@ class ExtensionTests(unittest.TestCase):
         self.assertEqual(self.ids('"кот кот дом"'),['1'])
         self.assertEqual(self.ids('"кот кот кот"'),[])
 
-    # В кавычках сохраняю словоформы: «клетки» и «клетка» должны дать разные точные фразы.
+    # В кавычках сохраняю словоформы: «лодки» и «лодка» должны дать разные точные фразы.
     def test_quote_does_not_replace_wordforms(self):
-        self.assertEqual(self.ids('"клетки иммунитет"'),['6'])
-        self.assertEqual(self.ids('"клетка иммунитет"'),['7'])
+        self.assertEqual(self.ids('"лодки флота"'),['6'])
+        self.assertEqual(self.ids('"лодка флота"'),['7'])
 
     # Добавляю отсутствующее слово внутрь цитаты и ожидаю ноль, а не совпадение по оставшимся словам.
     def test_unknown_phrase_component_is_not_ignored(self):
@@ -103,7 +103,7 @@ class ExtensionTests(unittest.TestCase):
 
     # Соединяю фразу с OR и NOT и проверяю, что парсер правильно сочетает цитаты и булевы операции.
     def test_boolean_phrase_composition(self):
-        self.assertEqual(self.ids('"кот дом" || 007'),['1','2','9'])
+        self.assertEqual(self.ids('"кот дом" || 0255'),['1','2','9'])
         self.assertEqual(self.ids('кот && !"кот дом"'),['3','4','5','9'])
 
     # Включаю TF-IDF: оценки должны быть положительными, а строгий набор документов цитаты — сохраниться.
@@ -117,12 +117,12 @@ class ExtensionTests(unittest.TestCase):
         self.assertIn('error',self.search('"кот дом'))
         self.assertIn('error',self.search('""'))
 
-    # Проверяю исходное написание в сниппете: по клетку подсвечивается реальное слово клетки из статьи.
+    # Проверяю исходное написание в сниппете: по лодку подсвечивается реальное слово лодки из статьи.
     def test_snippet_contains_original_text_and_marks(self):
-        data=self.search('клетку')
+        data=self.search('лодку')
         row=next(r for r in data['results'] if r['id']=='6')
-        self.assertEqual(''.join(p['text'] for p in row['snippet_parts']),'клетки иммунитет')
-        self.assertEqual([p['text'] for p in row['snippet_parts'] if p['match']],['клетки'])
+        self.assertEqual(''.join(p['text'] for p in row['snippet_parts']),'лодки флота')
+        self.assertEqual([p['text'] for p in row['snippet_parts'] if p['match']],['лодки'])
 
     # Подмешиваю script в статью: веб обязан экранировать его, сохранив только собственную подсветку mark.
     def test_html_is_escaped_before_highlight(self):
@@ -134,7 +134,7 @@ class ExtensionTests(unittest.TestCase):
 
     # Сравниваю ответы с режимом --no-skips на маленьком корпусе; настоящее выполнение прыжков проверяю ниже на длинном списке.
     def test_skips_preserve_complete_results(self):
-        for q in ['кот && дом','кот || дом','кот && !дом','"кот дом" || 007']:
+        for q in ['кот && дом','кот || дом','кот && !дом','"кот дом" || 0255']:
             self.assertEqual(self.search(q)['results'],self.search(q,'--no-skips')['results'])
 
     # Подключаю координаты к чужому индексу и ожидаю отказ: позиции нельзя смешивать между разными наборами ID.

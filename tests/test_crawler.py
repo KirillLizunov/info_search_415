@@ -94,7 +94,7 @@ class CrawlerTests(unittest.TestCase):
         """Проверяем настоящую фазу обновления без сети и рабочей БД."""
         conn=MagicMock()
         cursor=conn.cursor.return_value.__enter__.return_value
-        url='https://biomolecula.ru/articles/test'
+        url='https://ru.wikipedia.org/wiki/Бородино'
         cursor.fetchall.return_value=[(url,url,'article text','title','author',None,'yesterday','etag')]
         response=SimpleNamespace(status_code=status_code,url=url,headers={},text='html')
         config={'logic':{'delay_seconds':0,'update_interval_seconds':0}}
@@ -116,20 +116,25 @@ class CrawlerTests(unittest.TestCase):
         self.exercise_update(200)
 
     def test_article_urls(self):
-        for url in (
-            "https://www.techinsider.ru/technologies/449352-rocket/",
-            "https://biomolecula.ru/articles/kletka",
+        for url, source in (
+            ("https://ru.wikipedia.org/wiki/Куликовская_битва", "Русская Википедия"),
+            ("https://topwar.ru/123-borodino.html", "Военное обозрение"),
+            ("https://www.topwar.ru/123-borodino.html", "Военное обозрение"),
         ):
-            self.assertTrue(crawler.qualifies_as_article(url), url)
+            with self.subTest(url=url):
+                self.assertTrue(crawler.qualifies_as_article(url))
+                self.assertEqual(crawler.get_source_name(url), source)
 
     def test_media_and_foreign_hosts(self):
         for url in (
-            "https://images.techinsider.ru/upload/img_cache/75d/file.jpg",
-            "https://www.techinsider.ru/upload/123.JPG?size=740",
-            "https://www.techinsider.ru/upload/123.pdf",
-            "https://biomolecula.ru/upload/file.png",
-            "https://techinsider.ru.example.org/123-article/",
-            "ftp://www.techinsider.ru/123-article/",
+            "https://ru.wikipedia.org/wiki/Категория%3AВойны",
+            "https://ru.wikipedia.org/wiki/Файл:Карта.png",
+            "https://ru.wikipedia.org/wiki/",
+            "https://topwar.ru/uploads/123.jpg",
+            "https://topwar.ru/123-karta.pdf",
+            "https://topwar.ru/sitemap.xml",
+            "https://topwar.ru.example.org/123-test.html",
+            "ftp://topwar.ru/123-test.html",
         ):
             self.assertFalse(crawler.qualifies_as_article(url), url)
 
@@ -138,17 +143,17 @@ class CrawlerTests(unittest.TestCase):
         response.status_code = 200
         response.content = b'''<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
           xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
-          <url><loc>https://www.techinsider.ru/123-article/</loc>
-          <image:image><image:loc>https://images.techinsider.ru/123.jpg</image:loc>
+          <url><loc>https://topwar.ru/123-borodino.html</loc>
+          <image:image><image:loc>https://topwar.ru/uploads/123.jpg</image:loc>
           </image:image></url></urlset>'''
         session = Mock()
         session.get.return_value = response
-        self.assertEqual(crawler.fetch_sitemap_urls("https://example.org/sitemap.xml", session),
-                         ["https://www.techinsider.ru/123-article/"])
+        self.assertEqual(crawler.fetch_sitemap_urls("https://topwar.ru/sitemap.xml", session),
+                         ["https://topwar.ru/123-borodino.html"])
         response.content = b'''<sitemapindex><sitemap>
-          <loc>https://example.org/sitemap1.xml</loc></sitemap></sitemapindex>'''
-        self.assertEqual(crawler.fetch_sitemap_urls("https://example.org/sitemap.xml", session),
-                         ["https://example.org/sitemap1.xml"])
+          <loc>https://topwar.ru/sitemap1.xml</loc></sitemap></sitemapindex>'''
+        self.assertEqual(crawler.fetch_sitemap_urls("https://topwar.ru/sitemap.xml", session),
+                         ["https://topwar.ru/sitemap1.xml"])
 
     def test_non_html_never_reaches_parser(self):
         for content_type in ("image/jpeg", "application/pdf", ""):
@@ -183,15 +188,22 @@ class CrawlerTests(unittest.TestCase):
             frontier.add.assert_called_once()
 
     def test_html_fallback_without_jsonld(self):
-        html = '''<nav><p>menu</p></nav><article><h1>Title</h1>
-          <p>First paragraph.</p><aside><p>advertisement</p></aside>
-          <p>Second paragraph.</p></article><footer><p>footer</p></footer>'''
-        self.assertEqual(crawler.extract_clean_text(html, "https://www.techinsider.ru/science/123/"),
-                         "First paragraph. Second paragraph.")
+        for url, selector, extra in (
+            ("https://topwar.ru/123-test.html", "full-story-text", "banner-full-story"),
+            ("https://ru.wikipedia.org/wiki/Бородино", "mw-parser-output", "infobox"),
+        ):
+            with self.subTest(url=url):
+                html = f"""<meta name="author" content="Редакция">
+                    <meta property="article:published_time" content="2026-01-02T10:00:00">
+                    <nav>Меню</nav><h1>Бородино</h1><div class="{selector}">
+                    <p>Первый абзац.</p><aside>Реклама</aside><div class="{extra}">Служебное</div>
+                    <p>Второй абзац.</p></div><footer>Подвал</footer>"""
+                self.assertEqual(crawler.extract_clean_text(html, url), "Первый абзац. Второй абзац.")
+                self.assertEqual(crawler.extract_metadata(html, url), ("Бородино", "Редакция", "2026-01-02"))
 
     def test_missing_article_is_not_replaced_with_navigation(self):
-        self.assertEqual(crawler.extract_clean_text("<nav><p>menu</p></nav>",
-                         "https://www.techinsider.ru/science/123/"), "")
+        for url in ("https://topwar.ru/123-test.html", "https://ru.wikipedia.org/wiki/Бородино"):
+            self.assertEqual(crawler.extract_clean_text("<nav><p>Меню</p></nav>", url), "")
 
     def test_dns_failure_then_recovery(self):
         session = Mock()
@@ -268,8 +280,8 @@ class CrawlerTests(unittest.TestCase):
         self.assertEqual(crawler.retry_after_seconds(response), 60)
 
     def test_network_outage_preserves_current_and_remaining_urls(self):
-        queue = [("https://www.techinsider.ru/science/123/", "source"),
-                 ("https://www.techinsider.ru/science/456/", "source")]
+        queue = [("https://topwar.ru/123-test.html", "source"),
+                 ("https://ru.wikipedia.org/wiki/Бородино", "source")]
         with ExitStack() as stack:
             frontier = stack.enter_context(patch.object(crawler, "Frontier")).return_value
             frontier.resume.return_value = list(queue)

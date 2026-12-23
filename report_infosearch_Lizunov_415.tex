@@ -318,8 +318,22 @@
 \end{tabularx}\end{table}
 Возможные причины различий: нормализация словоформ, омонимия и изменение частот и норм. Эти факторы требуют отдельного анализа; улучшение любого запроса не гарантируется. Для уточнения нужны анализ контекста и независимая разметка.
 \begin{figure}[H]\centering
-\screenshot[0.80]{lab04_lemmatization}[0bp 2bp 0bp 0bp]
-\caption{Словарная лемматизация и её контрольные примеры}\end{figure}
+\begin{minipage}{0.80\linewidth}
+\begin{Verbatim}[fontsize=\small,frame=single,framesep=6pt]
+отряд -> отряд
+отрядами -> отряд
+полками -> полк
+лодки -> лодка
+лодками -> лодка
+знамёна -> знамя
+0255 -> 0255
+Т-34 -> Т-34
+GPS -> GPS
+неизвестнословоxyz -> неизвестнословоxyz
+PASS: real OpenCorpora dictionary; cases=10
+\end{Verbatim}
+\end{minipage}
+\caption{Вывод программы при проверке словарных форм OpenCorpora}\end{figure}
 
 \section{Лабораторная работа № 5\\«Закон Ципфа»}
 \sub{Задание и реализация}
@@ -612,9 +626,10 @@ TF-IDF & Независимый расчёт весов и норм, DF, пов�
 \end{tabularx}\end{table}
 
 \begin{table}[H]\centering\small
-\caption{Фактический результат общего запуска}
+\caption{Результаты общего запуска автотестов}
 \begin{tabularx}{\linewidth}{|X|r|r|r|}\hline
 Группа & Сценариев & Код & Время, с \\\hline
+% BEGIN TEST RESULTS
 linguistics\_unit & 27 & 0 & 0,061 \\\hline
 linguistics\_cli & 38 & 0 & 0,352 \\\hline
 linguistics\_contracts & 12 & 0 & 0,112 \\\hline
@@ -626,6 +641,7 @@ stream & 6 & 0 & 0,187 \\\hline
 extensions\_cpp & 20 & 0 & 0,177 \\\hline
 extensions & 18 & 0 & 0,376 \\\hline
 collection & 29 & 0 & 0,497 \\\hline
+% END TEST RESULTS
 \end{tabularx}\end{table}
 
 
@@ -635,7 +651,7 @@ collection & 29 & 0 & 0,497 \\\hline
 Все группы завершились кодом 0. Это подтверждает прохождение приведённого плана проверок. Подробные сценарии: \code{tests_lr3_4/TEST_PLAN.md} и \code{tests_lr7_13/TEST_PLAN.md}. Структура проекта и команды запуска приведены в \code{README.md}.
 \begin{figure}[H]\centering
 \screenshot[0.78]{lab17_tests}[0bp 3.3bp 0bp 0bp]
-\caption{Результаты запуска 11 групп автотестов}\end{figure}
+\caption{Контрольный запуск 11 групп автотестов}\end{figure}
 
 \clearpage
 \section{Итоговые результаты и развитие системы}
@@ -645,7 +661,7 @@ collection & 29 & 0 & 0,497 \\\hline
 \section{Источники и материалы}
 \begin{enumerate}
 \item Учебные материалы курса «Информационный поиск»: задания и лекции об индексации, сжатии и текстовом ранжировании. Планы проверок приведены в \code{tests_lr3_4/TEST_PLAN.md} и \code{tests_lr7_13/TEST_PLAN.md}.
-\item Русская Википедия. Категория «Войны» и её подкатегории. В снимок вошли 42~419 статей. Начальная страница обхода --- \url{https://ru.wikipedia.org/wiki/Категория:Войны}.
+\item Русская Википедия. Стартовая категория «Войны». В снимок вошли 42~419 статей. Начальная страница обхода --- \url{https://ru.wikipedia.org/wiki/Категория:Войны}.
 \item «Военное обозрение» (\url{https://topwar.ru/}). В снимок вошли 95~790 публикаций. Адреса статей получены из карты сайта \url{https://topwar.ru/sitemap.xml}.
 \item Снимок корпуса от 15 декабря 2026 года содержит 138~209 документов. Тексты, заголовки и адреса статей хранятся в \path{data/corpus/texts.tsv}. Состав и контрольная сумма снимка приведены в \path{data/corpus/snapshot.json}, параметры обхода --- в \path{config.yaml}.
 \item Результаты обработки корпуса и проверки индексов приведены в \path{results/project_stats.json}, \path{results/preprocessing_counts.json} и \path{results/advanced/}. Журналы автоматических проверок хранятся в \path{tests/results/}.

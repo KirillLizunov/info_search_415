@@ -2,36 +2,40 @@
   "source": "data/morphology/provenance.json",
   "pairs": [
     {
-      "token": "компьютерами",
-      "lemma": "компьютер"
+      "token": "отряд",
+      "lemma": "отряд"
     },
     {
-      "token": "процессорами",
-      "lemma": "процессор"
+      "token": "отрядами",
+      "lemma": "отряд"
     },
     {
-      "token": "клетки",
-      "lemma": "клетка"
+      "token": "полками",
+      "lemma": "полк"
     },
     {
-      "token": "клетками",
-      "lemma": "клетка"
+      "token": "лодки",
+      "lemma": "лодка"
     },
     {
-      "token": "ёлки",
-      "lemma": "елка"
+      "token": "лодками",
+      "lemma": "лодка"
     },
     {
-      "token": "007",
-      "lemma": "007"
+      "token": "знамёна",
+      "lemma": "знамя"
     },
     {
-      "token": "ВИЧ-1",
-      "lemma": "ВИЧ-1"
+      "token": "0255",
+      "lemma": "0255"
     },
     {
-      "token": "DNA",
-      "lemma": "DNA"
+      "token": "Т-34",
+      "lemma": "Т-34"
+    },
+    {
+      "token": "GPS",
+      "lemma": "GPS"
     },
     {
       "token": "неизвестнословоxyz",
@@ -40,7 +44,7 @@
   ],
   "counts": {
     "documents": 1,
-    "tokens": 9,
+    "tokens": 10,
     "changed": 5,
     "forms": 3060103
   },

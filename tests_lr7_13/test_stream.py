@@ -28,7 +28,7 @@ class StreamTests(unittest.TestCase):
         self.temp = tempfile.TemporaryDirectory(prefix="mai_stream_")
         self.addCleanup(self.temp.cleanup)
         self.folder = Path(self.temp.name)
-        self.texts = {"7": "Клетки ЁЖИК Агент 007 7 12000–14000 C++ альфа-бета", "2": "", "99": "чтение чтения программирование станция клетки клетки"}
+        self.texts = {"7": "Отряды ЗНАМЁНА Приказ 0255 255 12000–14000 C++ юго-запад", "2": "", "99": "наблюдение наблюдения патрулирование дивизия лодки лодки"}
         self.source = self.folder / "texts.tsv"
         self.source.write_text("".join(f"{doc}\t{text}\tЗаголовок {doc}\thttps://example.test/{doc}\n" for doc, text in self.texts.items()), encoding="utf-8")
         self.tokens, self.stems = self.folder / "tokens.tsv", self.folder / "stems.tsv"

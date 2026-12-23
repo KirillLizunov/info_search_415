@@ -238,10 +238,10 @@ void rejected(const std::function<void()> &call, const std::string &reason = "")
 // и пропусками. Так я могу назвать правильный ответ до выполнения поиска.
 void fixture(const fs::path &work, ir::Index &index) {
     write(work / "dictionary.tsv",
-          "клетки\tклетка\nклетку\tклетка\nкота\tкот\nёлки\tелка\nелки\tелка\n");
+          "лодки\tлодка\nлодку\tлодка\nкота\tкот\nзнамёна\tзнамя\nзнамена\tзнамя\n");
     const std::vector<std::string> docs = {"кот кот дом",      "кот дом", "дом кот",
-                                           "кот большой дом",  "кот",     "клетки иммунитет",
-                                           "клетка иммунитет", "",        "007 кота"};
+                                           "кот большой дом",  "кот",     "лодки флота",
+                                           "лодка флота", "",        "0255 кота"};
     std::string text;
     for (size_t i = 0; i < docs.size(); ++i)
         text += std::to_string(i + 1) + "\t" + docs[i] + "\tDoc " + std::to_string(i + 1) +
@@ -416,14 +416,14 @@ void run_case(int n, const fs::path &w) { // Здесь находятся са�
     switch (n) {
     // Словарь должен давать нормальное слово, а не просто укороченную основу.
     case 1: // Проверяю словарные леммы и заранее известные документы, а не только обрезанную основу.
-        expect_ids(index, "клетку", {"6", "7"});
+        expect_ids(index, "лодку", {"6", "7"});
         expect_ids(index, "кота", {"1", "2", "3", "4", "5", "9"});
-        require(std::string(ir::lemma("клетку")) == "клетка", "Not a dictionary form");
+        require(std::string(ir::lemma("лодку")) == "лодка", "Not a dictionary form");
         break;
     // Числа не теряю, неизвестные слова не превращаю в известные.
-    case 2: // Проверяю число документов, токен 007 и пустой ответ на неизвестный термин.
+    case 2: // Проверяю число документов, токен 0255 и пустой ответ на неизвестный термин.
         require(index.docs.size == 9, "Lost documents");
-        expect_ids(index, "007", {"9"});
+        expect_ids(index, "0255", {"9"});
         expect_ids(index, "несуществующийтермин", {});
         break;
     case 3: // Точная фраза кот дом: подходят только документы 1 и 2, без пропусков.
@@ -437,15 +437,15 @@ void run_case(int n, const fs::path &w) { // Здесь находятся са�
         expect_ids(index, "\"кот кот кот\"", {});
         break;
     // Внутри кавычек не заменяю словоформы: это другая семантика, чем у обычного запроса.
-    case 6: // В кавычках различаю клетки и клетка: лемматизация не подменяет цитату.
-        expect_ids(index, "\"клетки иммунитет\"", {"6"});
-        expect_ids(index, "\"клетка иммунитет\"", {"7"});
+    case 6: // В кавычках различаю лодки и лодка: лемматизация не подменяет цитату.
+        expect_ids(index, "\"лодки флота\"", {"6"});
+        expect_ids(index, "\"лодка флота\"", {"7"});
         break;
     case 7: // Неизвестное слово внутри фразы не разрешаю игнорировать.
         expect_ids(index, "\"кот неизвестно дом\"", {});
         break;
     case 8: // Проверяю сочетание цитаты с OR и NOT.
-        expect_ids(index, "\"кот дом\" || 007", {"1", "2", "9"});
+        expect_ids(index, "\"кот дом\" || 0255", {"1", "2", "9"});
         expect_ids(index, "кот && !\"кот дом\"", {"3", "4", "5", "9"});
         break;
     case 9: { // TF-IDF меняет оценки, но не ослабляет строгий фильтр цитаты.
@@ -462,19 +462,19 @@ void run_case(int n, const fs::path &w) { // Здесь находятся са�
         rejected([&] { search(index, "\"\""); });
         break;
     // По лемме ищу, но в сниппете возвращаю написание из исходной статьи.
-    case 11: { // В сниппете ожидаю исходное клетки, хотя запрос задан как клетку.
-        auto a = search(index, "клетку");
+    case 11: { // В сниппете ожидаю исходное лодки, хотя запрос задан как лодку.
+        auto a = search(index, "лодку");
         const auto &row = a.at("results").array.at(0);
-        require(snippet(row) == "клетки иммунитет", "Original text changed");
+        require(snippet(row) == "лодки флота", "Original text changed");
         std::vector<std::string> marked;
         for (const auto &p : row.at("snippet_parts").array)
             if (p.at("match").boolean)
                 marked.push_back(p.at("text").text);
-        require(marked == std::vector<std::string>({"клетки"}), "Wrong highlight");
+        require(marked == std::vector<std::string>({"лодки"}), "Wrong highlight");
         break;
     }
     case 12: // Сравниваю обычный обход и режим с разрешёнными прыжками на малом корпусе.
-        for (const auto &q : {"кот && дом", "кот || дом", "кот && !дом", "\"кот дом\" || 007"})
+        for (const auto &q : {"кот && дом", "кот || дом", "кот && !дом", "\"кот дом\" || 0255"})
             require(search(index, q).at("results") == search(index, q, false, false).at("results"),
                     "Fallback changed result");
         break;
@@ -487,13 +487,13 @@ void run_case(int n, const fs::path &w) { // Здесь находятся са�
         rejected([&] { ir::open_coordinates(other, (w / "positions.ir").u8string().c_str()); });
         break;
     }
-    case 20: { // Проверяю, что общий нормализатор применил словарь, сохранив 007 и неизвестное слово.
+    case 20: { // Проверяю, что общий нормализатор применил словарь, сохранив 0255 и неизвестное слово.
         std::vector<std::string> words;
         auto emit = [](const char *s, void *p) {
             static_cast<std::vector<std::string> *>(p)->emplace_back(s);
         };
-        require(ir_normalize("КЛЕТКУ клетки 007", emit, &words, error, sizeof error), error);
-        require(words == std::vector<std::string>({"клетка", "клетка", "007"}),
+        require(ir_normalize("ЛОДКУ лодки 0255", emit, &words, error, sizeof error), error);
+        require(words == std::vector<std::string>({"лодка", "лодка", "0255"}),
                 "Normalizer did not use dictionary");
         require(std::string(ir::lemma("неизвестнословоxyz")) == "неизвестнословоxyz",
                 "Unknown lemma changed");
@@ -508,15 +508,15 @@ void run_case(int n, const fs::path &w) { // Здесь находятся са�
 void lemma_demo() { // Отдельный показ настоящего словаря: полученная лемма обязана совпасть с ожидаемой.
     ir::load_lemmas("data/morphology/lemmas.tsv");
     const std::vector<std::pair<std::string, std::string>> pairs = {
-        {"компьютер", "компьютер"},
-        {"компьютерами", "компьютер"},
-        {"процессорами", "процессор"},
-        {"клетки", "клетка"},
-        {"клетками", "клетка"},
-        {"ёлки", "елка"},
-        {"007", "007"},
-        {"ВИЧ-1", "ВИЧ-1"},
-        {"DNA", "DNA"},
+        {"отряд", "отряд"},
+        {"отрядами", "отряд"},
+        {"полками", "полк"},
+        {"лодки", "лодка"},
+        {"лодками", "лодка"},
+        {"знамёна", "знамя"},
+        {"0255", "0255"},
+        {"Т-34", "Т-34"},
+        {"GPS", "GPS"},
         {"неизвестнословоxyz", "неизвестнословоxyz"}};
     for (const auto &p : pairs) {
         std::string actual = ir::lemma(p.first.c_str());

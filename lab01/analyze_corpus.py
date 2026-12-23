@@ -152,9 +152,6 @@ def main(config_path: str) -> None:
             )
 
             # Получаем все строки результата.
-            # Например:
-            # [("Биомолекула", 550),
-            #  ("Техинсайдер", 550)]
             source_stats = cursor.fetchall()
 
     finally:

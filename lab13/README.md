@@ -1,6 +1,8 @@
 # ЛР13. Ранжирование TF-IDF
 
-Из корня: `./build/ir_engine search --index data/lab11_index/index.ir --ranked`.
+По индексу лемм из корня проекта — `./project.sh search --ranked --limit 3 'Бородино AND Наполеон'`.
+
+По индексу основ слов из корня: `./build/ir_engine search --index data/lab11_index/index.ir --ranked`.
 
 Если запрос содержит только термины через пробелы, выбирается объединение их
 списков (неполное соответствие). При явном операторе либо скобках применяется

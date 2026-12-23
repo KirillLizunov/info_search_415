@@ -20,8 +20,8 @@ def main():
     folder.mkdir(exist_ok=True)
     source=folder/'tokens.tsv'
     output=folder/'lemmas.tsv'
-    words=['компьютерами','процессорами','клетки','клетками','ёлки','007','ВИЧ-1','DNA','неизвестнословоxyz']
-    expected=['компьютер','процессор','клетка','клетка','елка','007','ВИЧ-1','DNA','неизвестнословоxyz']
+    words=['отряд', 'отрядами', 'полками', 'лодки', 'лодками', 'знамёна', '0255', 'Т-34', 'GPS', 'неизвестнословоxyz']
+    expected=['отряд', 'отряд', 'полк', 'лодка', 'лодка', 'знамя', '0255', 'Т-34', 'GPS', 'неизвестнословоxyz']
     source.write_text('1\t'+' '.join(words)+'\tКонтрольный пример\t\n',encoding='utf-8')
     result=subprocess.run([str(args.engine),'lemmatize','--input',str(source),'--output',str(output),
                           '--dictionary',str(ROOT/'data/morphology/lemmas.tsv')],cwd=ROOT,capture_output=True,encoding='utf-8',check=True)
@@ -31,7 +31,7 @@ def main():
     pairs=[{'token':word,'lemma':lemma} for word,lemma in zip(words,actual)]
     report={'source':'data/morphology/provenance.json','pairs':pairs,'counts':json.loads(result.stdout),'passed':True}
     target=ROOT/'results/advanced/lemma_examples.json'
-    target.parent.mkdir(exist_ok=True)
+    target.parent.mkdir(parents=True,exist_ok=True)
     target.write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding='utf-8')
     for pair in pairs:
         print(pair['token'],'->',pair['lemma'])

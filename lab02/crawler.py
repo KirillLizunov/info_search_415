@@ -126,20 +126,12 @@ def get_source_name(url: str) -> str:
 
     """
 
-    domain = urlparse(url).netloc.lower()
+    domain = (urlparse(url).hostname or "").lower()
 
     if domain == "ru.wikipedia.org":
         return "Русская Википедия"
     if domain in ("topwar.ru", "www.topwar.ru"):
         return "Военное обозрение"
-
-    if domain.endswith("biomolecula.ru"):
-
-        return "Биомолекула"
-
-    if domain.endswith("techinsider.ru"):
-
-        return "Техинсайдер"
 
     return "Неизвестный источник"
 
@@ -165,66 +157,6 @@ def qualifies_as_article(url: str) -> bool:
         return path.startswith("/wiki/") and bool(path[6:]) and ":" not in unquote(path[6:])
     if domain in ("topwar.ru", "www.topwar.ru"):
         return bool(re.fullmatch(r"/\d+-[^/]+\.html", path))
-
-    if domain not in ("biomolecula.ru", "www.biomolecula.ru",
-                      "techinsider.ru", "www.techinsider.ru"):
-        return False
-
-    # Медиафайлы и вложения не являются HTML-статьями.
-    if Path(path.rstrip("/")).suffix not in ("", ".html", ".htm"):
-        return False
-
-    if "biomolecula.ru" in domain:
-
-        excluded = (
-
-            "/tag/",
-
-            "/category/",
-
-            "/authors/",
-
-            "/search",
-
-            "/user",
-
-            "/profile",
-
-        )
-
-        if not path or path == "/":
-
-            return False
-
-        if any(path.startswith(prefix) for prefix in excluded):
-
-            return False
-
-        return True
-
-    if "techinsider.ru" in domain:
-
-        excluded = (
-
-            "/author/",
-
-            "/authors/",
-
-            "/category/",
-
-            "/tag/",
-
-            "/search",
-
-            "/sitemap",
-
-        )
-
-        if any(path.startswith(prefix) for prefix in excluded):
-
-            return False
-
-        return any(character.isdigit() for character in path)
 
     return False
 
@@ -401,7 +333,7 @@ def extract_metadata(
 
     Извлекает заголовок, автора/авторов и дату публикации.
 
-    Поддерживает Biomolecula и TechInsider.
+    Для обеих площадок сначала проверяет JSON-LD, затем поля HTML.
 
     """
 
@@ -574,285 +506,30 @@ def extract_metadata(
 
             )
 
-    # =========================================================
-
-    # TECHINSIDER
-
-    # =========================================================
-
-    if "techinsider.ru" in url:
-
-        if not author:
-
-            for attrs in (
-
-                {"name": "author"},
-
-                {"property": "author"},
-
-                {"property": "article:author"},
-
-            ):
-
-                meta = soup.find(
-
-                    "meta",
-
-                    attrs=attrs,
-
-                )
-
-                if meta and meta.get("content"):
-
-                    author = meta["content"].strip()
-
-                    break
-
-        if not publish_date:
-
-            for attrs in (
-
-                {"property": "article:published_time"},
-
-                {"name": "date"},
-
-                {"name": "publish_date"},
-
-            ):
-
-                meta = soup.find(
-
-                    "meta",
-
-                    attrs=attrs,
-
-                )
-
-                if meta and meta.get("content"):
-
-                    publish_date = (
-
-                        meta["content"]
-
-                        .strip()
-
-                        .split("T")[0]
-
-                    )
-
-                    break
-
-
-    # BIOMOLECULA
-
-
-    elif "biomolecula.ru" in url:
-
-
-        # Автор / авторы
-
-
-        # У Biomolecula автор хранится в исходном HTML
-
-        # в meta-теге:
-
-        # \<meta content="Антон Чугунов" name="author">
-
-        author_meta = soup.find(
-
-            "meta",
-
-            attrs={"name": "author"},
-
-        )
-
-        if author_meta and author_meta.get("content"):
-
-            author = author_meta["content"].strip()
-
-        # Запасной вариант:
-
-        # если meta author вдруг отсутствует,
-
-        # пробуем взять автора из видимого блока страницы.
-
-        if not author:
-
-            author_names: list[str] = []
-
-            author_elements = soup.select(
-
-                "ul.article-authors__list "
-
-                "a.article-authors__link span"
-
-            )
-
-            for author_element in author_elements:
-
-                name = author_element.get_text(
-
-                    " ",
-
-                    strip=True,
-
-                )
-
-                if name:
-
-                    author_names.append(name)
-
-            if author_names:
-
-                author = ", ".join(
-
-                    dict.fromkeys(author_names)
-
-                )
-
-
-        # Дата публикации
-
-
-        if not publish_date:
-
-            time_tag = soup.find("time")
-
-            if time_tag:
-
-                datetime_value = time_tag.get(
-
-                    "datetime"
-
-                )
-
-                if datetime_value:
-
-                    publish_date = (
-
-                        datetime_value
-
-                        .strip()
-
-                        .split("T")[0]
-
-                    )
-
-        if not publish_date:
-
-            meta = soup.find(
-
-                "meta",
-
-                attrs={
-
-                    "property": "article:published_time"
-
-                },
-
-            )
-
-            if meta and meta.get("content"):
-
-                publish_date = (
-
-                    meta["content"]
-
-                    .strip()
-
-                    .split("T")[0]
-
-                )
-
-        # Запасной вариант:
-
-        # ищем дату вида "07 июня 2004".
-
-        if not publish_date:
-
-            page_text = soup.get_text(
-
-                " ",
-
-                strip=True,
-
-            )
-
-            match = re.search(
-
-                r"\b(\d{1,2})\s+"
-
-                r"(января|февраля|марта|апреля|мая|июня|"
-
-                r"июля|августа|сентября|октября|ноября|декабря)"
-
-                r"\s+(\d{4})\b",
-
-                page_text,
-
-                re.IGNORECASE,
-
-            )
-
-            if match:
-
-                months = {
-
-                    "января": 1,
-
-                    "февраля": 2,
-
-                    "марта": 3,
-
-                    "апреля": 4,
-
-                    "мая": 5,
-
-                    "июня": 6,
-
-                    "июля": 7,
-
-                    "августа": 8,
-
-                    "сентября": 9,
-
-                    "октября": 10,
-
-                    "ноября": 11,
-
-                    "декабря": 12,
-
-                }
-
-                day = int(match.group(1))
-
-                month = months[
-
-                    match.group(2).lower()
-
-                ]
-
-                year = int(match.group(3))
-
-                publish_date = (
-
-                    f"{year:04d}-"
-
-                    f"{month:02d}-"
-
-                    f"{day:02d}"
-
-                )
+    def meta_value(*keys):
+        for key in keys:
+            tag = soup.find("meta", attrs=key)
+            if tag and tag.get("content", "").strip():
+                return tag["content"].strip()
+        return ""
 
     if not title:
-        heading = soup.find("h1")
-        if heading:
-            title = heading.get_text(" ", strip=True)
+        title = meta_value({"property": "og:title"})
+    if not author:
+        author = meta_value({"name": "author"}, {"property": "author"},
+                            {"property": "article:author"})
+    if not publish_date:
+        value = meta_value({"property": "article:published_time"},
+                           {"name": "date"}, {"name": "publish_date"})
+        if not value:
+            tag = soup.select_one("article time[datetime], .full-story time[datetime]")
+            value = tag["datetime"] if tag else ""
+        if value:
+            publish_date = value.strip().split("T")[0] or None
     return title, author, publish_date
 
-# Основной текст статьи
-# TechInsider: articleBody из JSON-LD.
-# Biomolecula: основной HTML-контейнер + очистка параграфов.
+
+# У каждого источника свой контейнер с текстом статьи.
 def extract_clean_text(
 
     html: str,
@@ -881,152 +558,13 @@ def extract_clean_text(
         body = soup.select_one(selector)
         if body is None:
             return ""
-        for element in body.select("script,style,nav,aside,iframe,.infobox,.navbox,.mw-editsection,"
+        for element in body.select("script,style,nav,aside,iframe,footer,form,.infobox,.navbox,.mw-editsection,"
                                    ".reflist,.references,.banner-full-story,[id^=yandex_rtb]"):
             element.decompose()
         return re.sub(r"\s+", " ", body.get_text(" ", strip=True)).strip()
 
-    if "techinsider.ru" in url:
-
-        for script in soup.find_all(
-
-            "script",
-
-            type="application/ld+json",
-
-        ):
-
-            if not script.string:
-
-                continue
-
-            try:
-
-                data = json.loads(script.string)
-
-            except json.JSONDecodeError:
-
-                continue
-
-            stack = [data]
-
-            while stack:
-
-                item = stack.pop()
-
-                if isinstance(item, list):
-
-                    stack.extend(item)
-
-                elif isinstance(item, dict):
-
-                    body = item.get("articleBody")
-
-                    if isinstance(body, str) and body.strip():
-
-                        return body.strip()
-
-                    stack.extend(item.values())
-
-        # Некоторые статьи не содержат articleBody в JSON-LD.
-        # Ищем только основной блок статьи, не весь текст страницы.
-        for container in soup.select('[itemprop="articleBody"], article'):
-            for tag in container.select('script, style, nav, footer, aside, form, figure'):
-                tag.decompose()
-            paragraphs = [p.get_text(" ", strip=True) for p in container.find_all("p")]
-            text = " ".join(p for p in paragraphs if p)
-            if text:
-                return re.sub(r"\s+", " ", text).strip()
-
-    if "biomolecula.ru" in url:
-
-        container = soup.find(
-
-            "div",
-
-            class_="mainbar__insert",
-
-        )
-
-        if container is None:
-
-            return ""
-
-        for tag in container.find_all(
-
-            [
-
-                "script",
-
-                "style",
-
-                "nav",
-
-                "footer",
-
-                "aside",
-
-            ]
-
-        ):
-
-            tag.decompose()
-
-        paragraphs: list[str] = []
-
-        for paragraph in container.find_all("p"):
-
-            text = paragraph.get_text(
-
-                " ",
-
-                strip=True,
-
-            )
-
-            if len(text) < 20:
-
-                continue
-
-            if re.match(
-
-                r"^(рисунок|автор|спонсор)",
-
-                text,
-
-                re.IGNORECASE,
-
-            ):
-
-                continue
-
-            paragraphs.append(text)
-
-        text = " ".join(paragraphs)
-
-        text = re.sub(
-
-            r"\[\d+(?:\s*[,–-]\s*\d+)*\]",
-
-            "",
-
-            text,
-
-        )
-
-        text = re.sub(
-
-            r"\s+",
-
-            " ",
-
-            text,
-
-        )
-
-        return text.strip()
-
     return ""
+
 
 def parse_article_response(response, url: str):
     """Пропускает не-HTML ответы и повреждённую разметку без остановки обхода."""

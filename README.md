@@ -79,3 +79,15 @@ psql -d mai_ir_history -c '\d public.documents'
 psql -d mai_ir_history -c '\d public.frontier'
 psql -d mai_ir_history -c "SELECT status, count(*) FROM public.frontier GROUP BY status;"
 ```
+
+## Отчёт и демонстрация
+
+[Исходник](report_infosearch_Lizunov_415.tex) и [PDF](report_infosearch_Lizunov_415.pdf) относятся к снимку от 15 декабря. Для повторной сборки с последними результатами тестов запусти из корня проекта
+
+```sh
+.venv/bin/python -m tools.project.report
+```
+
+Команда проверяет состав корпуса и размеры индексов, подставляет таблицу из журналов и создаёт отдельные `report.tex` и `report.pdf`. Нужен XeLaTeX или Tectonic. Флаг `--skip-pdf` оставляет только этап подготовки TeX. Если изменился снимок, сначала обнови измерения и иллюстрации в исходнике. Рисунок 21 показывает контрольный запуск, время при повторной проверке может отличаться.
+
+Данные для рисунков 3, 10, 11, 17, 18 и 21 выводятся командой `.venv/bin/python tools/figure.py 17` с нужным номером. Для рисунка 12 выполни `./build/tests_lr7_13/extensions_cpp --lemma-demo`.

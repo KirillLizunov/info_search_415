@@ -26,9 +26,6 @@
 \setlength{\LTpost}{5pt}
 \newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1mm}}
 \newcolumntype{R}[1]{>{\raggedleft\arraybackslash}p{#1mm}}
-\definecolor{TableRule}{HTML}{957F9B}
-\definecolor{TableHead}{HTML}{E7DFEC}
-\definecolor{TableStripe}{HTML}{FFFFFF}
 \clubpenalty=10000
 \widowpenalty=10000
 \emergencystretch=3em
@@ -55,10 +52,9 @@
 \centering\includegraphics[width=#1\linewidth]{#2.pdf}\par
 \refstepcounter{figure}\small Рис.~\thefigure. #3\par\end{minipage}\par\medskip}
 \newenvironment{data}[2]{\begingroup\small
-\arrayrulecolor{TableRule}\rowcolors{2}{TableStripe}{white}%
 \begin{longtable}{#1}
-\rowcolor{TableHead}#2\\\hline\endhead\hline\endfoot}
-{\end{longtable}\arrayrulecolor{black}\endgroup}
+#2\\\hline\endhead\hline\endfoot}
+{\end{longtable}\endgroup}
 \newcommand{\two}{\textbf{Показатель} & \textbf{Значение}}
 \newcommand{\vals}[1]{\input{report_assets/src/#1}}
 \newcommand{\AND}{\texttt{\&\&}}

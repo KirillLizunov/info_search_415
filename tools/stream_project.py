@@ -4,7 +4,7 @@
 
 """Полный конвейер для большого корпуса: три TSV вместо миллионов файлов."""
 import csv
-from datetime import datetime, timezone, timedelta
+from datetime import datetime, timezone
 import json
 from pathlib import Path
 import sys
@@ -107,7 +107,7 @@ def process(args):
     packed_stats = load("results/index_packed.json")
     if any(raw_stats[key] != packed_stats[key] for key in ("documents", "terms", "postings", "tokens")):
         raise RuntimeError("Статистика raw/VB расходится")
-    stats = {"date": datetime.now(timezone(timedelta(hours=3))).date().isoformat(), "documents": snapshot["documents"],
+    stats = {"date": snapshot["exported_at_utc"][:10], "documents": snapshot["documents"],
              "text_bytes": snapshot["text_bytes"], "sources": snapshot["sources"], "snapshot_sha256": snapshot["sha256"],
              "tokens": tokens["total_terms"], "stems": stems["total_terms"], "unique_tokens": tokens["unique_terms"],
              "unique_stems": stems["unique_terms"], "stemmer_implementations": 1, "stopwords_removed": False,

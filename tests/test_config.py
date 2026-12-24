@@ -23,3 +23,9 @@ class CrawlerConfigTests(unittest.TestCase):
                          "domain_delays: {topwar.ru: .nan}", "delay_seconds: true"]:
             with self.subTest(settings=settings), self.assertRaises(ValueError):
                 self.read_logic(settings)
+
+    def test_invalid_wiki_settings(self):
+        for setting in ["wiki_categories: []", "wiki_categories: Войны", "wiki_depth: -1",
+                        "wiki_prefetch_articles: 0", "wiki_exclude_categories: '['"]:
+            with self.subTest(setting=setting), self.assertRaises(ValueError):
+                self.read_logic("sources:\n    - domain: ru.wikipedia.org\n      " + setting)

@@ -34,7 +34,8 @@ def main():
     text='\n'.join(' || '.join(queries[qid].split()) for qid in qids)+'\n'
     rows=[]
     for name,index,extra in [('stem','data/lab11_index/index.ir',[]),
-                             ('lemma','data/advanced/index.ir',['--lemmas',str(ROOT/'data/morphology/lemmas.tsv')])]:
+                             ('lemma','data/advanced/index.ir',['--lemmas',str(ROOT/'data/morphology/lemmas.tsv'),
+                                '--positions',str(ROOT/'data/advanced/positions.ir')])]:
         command=[str(args.engine),'search','--index',str(ROOT/index),'--ranked','--limit','1000000',*extra]
         result=subprocess.run(command,cwd=ROOT,input=text,capture_output=True,encoding='utf-8',check=True)
         outputs=[json.loads(line) for line in result.stdout.splitlines()]

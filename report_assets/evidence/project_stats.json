@@ -1,0 +1,31 @@
+{
+  "date": "2026-12-15",
+  "documents": 138209,
+  "text_bytes": 2207883815,
+  "sources": {
+    "Русская Википедия": 42419,
+    "Военное обозрение": 95790
+  },
+  "snapshot_sha256": "c270e070ae0fee56ddbaedb22a39494f090d0145ce0c593f4a5f31c1027452c7",
+  "tokens": 170916484,
+  "stems": 170916484,
+  "unique_tokens": 2349644,
+  "unique_stems": 1439865,
+  "stemmer_implementations": 1,
+  "stopwords_removed": false,
+  "vocabulary_reduction_percent": 38.71986564773216,
+  "raw_index_bytes": 657025171,
+  "packed_index_bytes": 246337617,
+  "packed_to_raw_ratio": 0.37492873617774986,
+  "raw_sha256": "1c415778e6822b4526240106c614c4dc213870b279630fd604e61cba15049796",
+  "packed_sha256": "ff21e4a0d5fd54e75324962b9872f1cf9592caa2ff71b2b186180e96c335cc0d",
+  "timings": {
+    "preprocessing_seconds": 181.62782066699583,
+    "snapshot_sha256": "c270e070ae0fee56ddbaedb22a39494f090d0145ce0c593f4a5f31c1027452c7",
+    "index_seconds": 77.96472325001378,
+    "compression_seconds": 11.694476999982726
+  },
+  "minimum_required_documents": 30000,
+  "corpus_requirement_met": true,
+  "input_mode": "stream_tsv"
+}

@@ -1,4 +1,4 @@
-"""Сборка общего отчёта на основе проверенного снимка исторического корпуса."""
+"""Проверка протоколов и сборка единого отчёта из разделов LaTeX."""
 import argparse
 import json
 import os
@@ -10,89 +10,82 @@ import tempfile
 
 ROOT = Path(__file__).resolve().parents[2]
 SOURCE = ROOT / "report_infosearch_Lizunov_415.tex"
+ASSETS = ROOT / "report_assets"
+EVIDENCE = ASSETS / "evidence"
 
 
 def load(path):
-    return json.loads((ROOT / path).read_text(encoding="utf-8"))
+    return json.loads((EVIDENCE / path).read_text(encoding="utf-8"))
 
 
 def number(value):
     return f"{value:,}".replace(",", "~")
 
 
-def check_measurements(body):
-    # Скриншоты и ручные замеры относятся к одному экспорту.
-    stats = load("results/project_stats.json")
-    snapshot = ROOT / "data/corpus/snapshot.json"
-    if snapshot.exists():
-        data = load(snapshot)
-        if (data["sha256"] != stats["snapshot_sha256"] or
-                data["exported_at_utc"][:10] != stats["date"] or
-                any(data[key] != stats[key] for key in ("sources", "documents", "text_bytes"))):
-            raise ValueError("Экспорт изменился. Обновите результаты и иллюстрации для этого снимка.")
-
-    sources = stats["sources"]
-    if set(sources) != {"Русская Википедия", "Военное обозрение"} or sum(sources.values()) != stats["documents"]:
-        raise ValueError("Состав источников не совпадает с историческим корпусом.")
-    for label, count in (("Русская Википедия", sources["Русская Википедия"]),
-                         ("«Военное обозрение»", sources["Военное обозрение"]),
-                         ("Количество документов", stats["documents"])):
-        if f"{label} & {number(count)} " not in body:
-            raise ValueError("Обновите таблицу корпуса в исходнике отчёта. Изменилось поле " + label)
-
-    raw = load("results/advanced/index.json")
-    packed = load("results/advanced/verify.json")
-    compression = load("results/advanced/compression.json")
-    checks = load("results/advanced/acceptance.json")
-    if (not compression["verified"] or not checks["lossless"] or
-            not all(index["verified"] and index["documents"] == stats["documents"]
-                    and index["tokens"] == stats["tokens"] for index in (raw, packed)) or
-            (raw["bytes"], packed["bytes"]) != (compression["raw_bytes"], compression["compressed_bytes"])):
-        raise ValueError("Показатели индексов и данные проверки сжатия расходятся.")
-    sizes = f'Полный индекс & {raw["bytes"]/1e6:.3f} & {packed["bytes"]/1e6:.3f}'.replace(".", ",")
-    if sizes not in body:
-        raise ValueError("Размеры индексов изменились. Обновите раздел о сжатии и рисунок 17.")
-
-    for name in re.findall(r"\\screenshot(?:\[[^]]+\])?\{([^}]+)\}", body):
-        image = ROOT / "images/screenshots" / (name + ".png")
-        if not image.is_file():
-            raise FileNotFoundError(image)
-
-
 def suite_counts():
-    counts = {
-        "linguistics_unit": len(load("tests_lr3_4/results/unit_results.json")["cases"]),
-        "linguistics_cli": len(load("tests_lr3_4/results/test_results.json")["cases"]),
-        "linguistics_contracts": len(load("tests_lr3_4/results/contracts.json")["cases"]),
-        "zipf_cli": load("tests_lr7_13/results/zipf_test_results.json")["cases"],
-        "search_cli": load("tests_lr7_13/results/test_results.json")["cases"],
-    }
-    for name, pattern in (("extensions_cpp", r"RESULT cases=(\d+)"), ("search_unit", r"RESULT cases=(\d+)"), ("web", r"Ran (\d+) tests"), ("stream", r"Ran (\d+) tests"), ("collection", r"Ran (\d+) tests"), ("extensions", r"Ran (\d+) tests")):
-        match = re.search(pattern, (ROOT / "tests/results" / (name + ".txt")).read_text(encoding="utf-8"))
-        if not match:
-            raise ValueError("Не найдено число тестов: " + name)
-        counts[name] = int(match[1])
+    """Подсчёт успешных случаев по сохранённым журналам общего запуска."""
+    counts = {}
+    for entry in load("tests/summary.json"):
+        group = entry["group"]
+        log = (EVIDENCE / "tests" / (group + ".txt")).read_text(encoding="utf-8")
+        if entry["exit_code"] or group in counts:
+            raise ValueError(f"Ошибка запуска или повтор группы {group}")
+        match = re.search(r"Ran (\d+) tests|(?:RESULT |CLI: )cases=(\d+)|итог: PASS=(\d+)", log, re.I)
+        count = (int(next(n for n in match.groups() if n)) if match
+                 else len(re.findall(r"^\[PASS\]", log, re.M)))
+        if not count or re.search(r"fail(?:ures)?=[1-9]|^FAILED\b", log, re.M | re.I):
+            raise ValueError(f"Проверьте журнал группы {group}")
+        counts[group] = count
     return counts
 
 
-def generate():
-    body = SOURCE.read_text(encoding="utf-8")
-    check_measurements(body)
-    groups = load("tests/results/summary.json")
+def check_measurements(body):
+    snapshot = load("snapshot.json")
+    stats = load("project_stats.json")
+    corpus = load("corpus.json")
+    if not (snapshot["sha256"] == stats["snapshot_sha256"] == corpus["sha256"]
+            and snapshot["documents"] == corpus["total"]["n"] == stats["documents"]
+            and sum(snapshot["sources"].values()) == snapshot["documents"]
+            and snapshot["text_bytes"] == sum(corpus["lengths"].values())):
+        raise ValueError("Разные снимки корпуса в приложенных результатах.")
+    for prefix, before, after in (("", "index_raw", "index_packed"),
+                                  ("advanced/", "index", "verify")):
+        compression = load(prefix + "compression.json")
+        raw, packed = [load(prefix + name + ".json") for name in (before, after)]
+        if not (compression["verified"] and all(
+                i["verified"] and i["documents"] == snapshot["documents"]
+                and i["tokens"] == stats["tokens"] for i in (raw, packed))
+                and raw["bytes"] == compression["raw_bytes"]
+                and packed["bytes"] == compression["compressed_bytes"]):
+            raise ValueError("Расхождение характеристик индексов.")
+        for index in (raw, packed):
+            if number(index["bytes"]) not in body:
+                raise ValueError("Не найден размер индекса в таблицах.")
+    if not (load("benchmark.json")["lossless_equal"] and
+            load("advanced/acceptance.json")["lossless"] and
+            load("advanced/acceptance.json")["passed"] and
+            load("position_bench.json")["positions_checked"] == stats["tokens"]):
+        raise ValueError("Проверьте результаты сравнения индексов.")
+    for key, result in load("zipf.json").items():
+        if result["n"] != stats["tokens"] or result["v"] != stats["unique_" + key]:
+            raise ValueError(f"Ошибка в частотах ЛР5 для {key}")
     counts = suite_counts()
-    if len(groups) != len(counts) or {item["group"] for item in groups} != counts.keys():
-        raise ValueError("Набор групп не совпадает с протоколами тестов.")
-    rows = []
-    for item in groups:
-        group = item["group"]
-        if item["exit_code"] != 0:
-            raise ValueError("Не пройдена группа тестов " + group)
-        name = group.replace("_", r"\_")
-        seconds = f'{item["seconds"]:.3f}'.replace(".", ",")
-        rows.append(f"{name} & {counts[group]} & 0 & {seconds} " + r"\\\hline")
-    before, rest = body.split("% BEGIN TEST RESULTS\n")
-    _, after = rest.split("% END TEST RESULTS")
-    return before + "% BEGIN TEST RESULTS\n" + "\n".join(rows) + "\n% END TEST RESULTS" + after
+    if len(counts) != 11 or rf"\textbf{{{sum(counts.values())}}}" not in body:
+        raise ValueError("Число тестов не совпало со сводной таблицей.")
+    for name in re.findall(r"\\chart(?:\[[^]]+\])?\{([^}]+)\}", body):
+        figure = ASSETS / "figures" / (name + ".pdf")
+        if not figure.is_file():
+            raise FileNotFoundError(figure)
+
+
+def generate():
+    # Отдельный report.tex редактируется одним файлом, все графики остаются в figures.
+    def include(match):
+        return (ROOT / (match[1] + ".tex")).read_text(encoding="utf-8")
+    body = re.sub(r"^\\input\{(report_assets/[^}]+)\}$", include,
+                  SOURCE.read_text(encoding="utf-8"), flags=re.M)
+    check_measurements(body)
+    return body
 
 
 def compile_pdf(source):
@@ -118,7 +111,7 @@ def main():
         source.write_text(body, encoding="utf-8")
         if not args.skip_pdf:
             # Tectonic ищет относительные пути от каталога входного файла.
-            (source.parent / "images").symlink_to(ROOT / "images", target_is_directory=True)
+            shutil.copytree(ASSETS / "figures", source.parent / "report_assets" / "figures")
             compile_pdf(source)
             os.replace(source.with_suffix(".pdf"), ROOT / "report.pdf")
         os.replace(source, ROOT / "report.tex")

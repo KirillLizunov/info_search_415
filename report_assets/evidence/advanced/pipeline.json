@@ -1,0 +1,87 @@
+{
+  "inputs": {
+    "data/corpus/tokens.tsv": {
+      "bytes": 2177829927,
+      "mtime_ns": 1798118223065172298
+    },
+    "data/corpus/texts.tsv": {
+      "bytes": 2241982030,
+      "mtime_ns": 1797354194057584356
+    },
+    "data/morphology/lemmas.tsv": {
+      "bytes": 139979954,
+      "mtime_ns": 1796813586454269886
+    }
+  },
+  "started": "2026-12-24T13:38:41.394036+00:00",
+  "stages": {
+    "lemmatization": {
+      "complete": true,
+      "seconds": 71.35357662499882,
+      "bytes": 2127747158
+    },
+    "index": {
+      "complete": true,
+      "seconds": 94.40676337500918,
+      "bytes": 675288123
+    },
+    "compression": {
+      "complete": true,
+      "seconds": 12.29752383401501,
+      "bytes": 263380012
+    },
+    "skips": {
+      "complete": true,
+      "seconds": 3.323000875010621,
+      "bytes": 56137376
+    },
+    "coordinates": {
+      "complete": true,
+      "seconds": 120.4352358749893,
+      "bytes": 1464649872
+    },
+    "coordinate_audit": {
+      "complete": true,
+      "seconds": 18.96415050001815,
+      "bytes": 266
+    },
+    "text_offsets": {
+      "complete": true,
+      "seconds": 39.104911166999955,
+      "bytes": 1105704
+    },
+    "verify": {
+      "complete": true,
+      "seconds": 2.4668367500125896,
+      "bytes": 263380012
+    },
+    "skip_benchmark": {
+      "complete": true,
+      "seconds": 32.61957516599796
+    },
+    "lemma_quality": {
+      "complete": true,
+      "seconds": 10.327830666006776
+    }
+  },
+  "current": "complete",
+  "finished": "2026-12-24T13:45:26.750814+00:00",
+  "dictionary": {
+    "source": "https://opencorpora.org/files/export/dict/dict.opcorpora.xml.bz2",
+    "license": "OpenCorpora dictionary data, CC BY-SA 3.0",
+    "source_sha256": null,
+    "data_distribution": "2.4.417150.4580142",
+    "dictionary_sha256": "03ad758b7667932deb101a0b1db04dec23948d5bb7eecee75b26cadadb530658",
+    "forms": 3060103,
+    "ambiguous_forms": 42697,
+    "policy": "lexicographically first normalized lemma; unknown token unchanged",
+    "distribution_license": "MIT license",
+    "distribution_homepage": "https://github.com/no-plagiarism/pymorphy3-dicts",
+    "source_files_sha256": {
+      "meta.json": "0c16fa06946dbda7db6df209128004f5edb36f9d8bdf48e5efff6045ec21a2fd",
+      "paradigms.array": "dfc465558f1a2760bbde6fa89f0447a5c93896da429efe658fe2f0638954758b",
+      "suffixes.json": "c827ccc32b85e42c3edab8ac235bf91fdbc392e94455ad139da06fb1babcdb74",
+      "words.dawg": "ae4381a9d6e4e636309ac1a242e480a9470a05723f6673d5fcc3fcf293aa8a9e"
+    }
+  }
+}

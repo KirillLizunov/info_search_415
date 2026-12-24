@@ -41,7 +41,7 @@ def main():
             command=[str(args.engine),'search','--index',str(folder/(mode+'.ir')),
                      '--lemmas',str(ROOT/'data/morphology/lemmas.tsv'),'--limit','1000000']
             if ranked:
-                command.append('--ranked')
+                command.extend(['--ranked','--positions',str(folder/'positions.ir')])
             with tempfile.TemporaryFile() as output:
                 subprocess.run(command,cwd=ROOT,input=('\n'.join(queries)+'\n').encode('utf-8'),stdout=output,check=True)
                 output.seek(0)
@@ -92,7 +92,7 @@ def main():
             fields=corpus.readline().decode('utf-8').rstrip('\n').split('\t')
             if fields[0]!=doc_id:
                 raise RuntimeError('Несогласованные смещения текста')
-            tokens=re.findall(r'[a-zа-яё0-9]+(?:[-‐‑][a-zа-яё0-9]+)*',fields[1].lower())
+            tokens=re.findall(r'[a-zа-яё0-9]+(?:[-‐‑][a-zа-яё0-9]+)*',re.sub(r'[\u0300\u0301\u0340\u0341]', '', fields[1].lower()))
             if not any(tokens[i:i+2]==['куликовская','битва'] for i in range(len(tokens)-1)):
                 raise RuntimeError('Частичное совпадение цитаты в документе '+doc_id)
     if set(ordinals)!=wanted:

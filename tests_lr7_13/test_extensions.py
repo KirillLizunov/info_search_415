@@ -79,8 +79,58 @@ class ExtensionTests(unittest.TestCase):
         self.assertEqual(self.ids('0255'),['9'])
         self.assertEqual(self.ids('несуществующийтермин'),[])
 
+    def test_ranking_title_distance_length_and_stress(self):
+        # Одинаковые частоты. Меняю только заголовок, порядок слов или длину.
+        with tempfile.TemporaryDirectory() as temp:
+            folder = Path(temp)
+            source, tokens, stems = (folder/name for name in ('texts.tsv','tokens.tsv','stems.tsv'))
+            rows = [
+                ('кот у моста дом', 'Отряд'),
+                ('кот дом у моста', 'Отряд'),
+                ('ко́т дом у моста', 'Кота и до́м'),
+                ('кот дом', 'Отряд'),
+                ('кота дом у моста', 'Отряд'),
+                ('кот дом у моста', 'Кот кот дом'),
+                ('Война́ за незави́симость Сомалиле́нда', 'Сомалиленд'),
+            ]
+            source.write_text(''.join(f'{i}\t{text}\t{title}\thttps://example.org/{i}\n'
+                                      for i,(text,title) in enumerate(rows,1)), encoding='utf-8')
+            subprocess.run([ROOT/'build/labs_3_5/preprocess_stream',source,tokens,stems,
+                            ROOT/'lab03/abbrevs.txt',folder/'stats.json'], check=True, capture_output=True)
+            lemmas, raw, packed = folder/'lemmas', folder/'raw.ir', folder/'index.ir'
+            pos, offsets = folder/'positions', folder/'offsets'
+            run('lemmatize','--input',tokens,'--output',lemmas,'--dictionary',self.dictionary)
+            run('build','--inline','--manifest',lemmas,'--index',raw)
+            run('compress','--input',raw,'--output',packed)
+            run('coordinates','--input',tokens,'--index',raw,'--output',pos)
+            run('text-offsets','--input',source,'--index',raw,'--output',offsets)
+            def search(q, index=raw, enhanced=True, offset=0):
+                args=['--positions',pos,'--texts',source,'--text-offsets',offsets] if enhanced else []
+                return json.loads(run('search','--index',index,'--lemmas',self.dictionary,
+                                      '--ranked','--offset',offset,'--query',q,*args).stdout)['results']
+            q='кот && дом'
+            hits=search(q)
+            self.assertEqual(hits,search(q,packed))
+            self.assertEqual(hits[2:],search(q,offset=2))
+            self.assertEqual(hits,search('ко́т AND до́м'))
+            scores={r['id']:r['score'] for r in hits}
+            self.assertGreater(scores['2'],scores['1'])
+            self.assertGreater(scores['3'],scores['2'])
+            self.assertEqual(scores['2'],scores['5'])
+            self.assertEqual(scores['3'],scores['6'])
+            self.assertTrue(all(0 <= score <= 1 for score in scores.values()))
+            self.assertTrue(any(x['match'] and 'ко́т' in x['text'] for r in hits
+                                if r['id']=='3' for x in r['snippet_parts']))
+            # При одном термине нет надбавки за соседство.
+            basic={r['id']:r['score'] for r in search('кот',enhanced=False)}
+            soft={r['id']:r['score'] for r in search('кот')}
+            self.assertGreater(soft['2']/soft['4'], basic['2']/basic['4'])
+            self.assertEqual([r['id'] for r in search('"Война за независимость Сомалиленда"')],['7'])
+            self.assertTrue(all(r['score']==0 for r in search('!дом')))
+
     # Для фразы «кот дом» ожидаю только документы 1 и 2: раздельные слова и частичная фраза не подходят.
     def test_exact_phrase_no_partial_match(self):
+        self.assertEqual(self.ids('"ко́т до́м"'), ['1','2'])
         self.assertEqual(self.ids('"кот дом"'),['1','2'])
 
     # Меняю порядок слов: «дом кот» должна найти документ 3, а не документы с обратным порядком.
@@ -195,6 +245,31 @@ class ExtensionTests(unittest.TestCase):
         result=run('search','--index',index,'--skip-index',skips,'--query','alpha && beta',check=False)
         self.assertNotEqual(result.returncode,0)
         self.assertIn('checksum',result.stderr)
+
+    def test_snippet_prefers_phrase_and_distinct_terms(self):
+        tokens = self.folder/'window.tsv'
+        body = 'в '*40 + 'порт '*50 + 'шторм в заливе'
+        tokens.write_text(f'1\t{body}\tExample\t\n2\tв порту\tOther\t\n', encoding='utf-8')
+        texts = self.folder/'window_texts.tsv'
+        texts.write_text(tokens.read_text(encoding='utf-8').replace('шторм', 'Што́рм'), encoding='utf-8')
+        index = self.folder/'window.ir'
+        coords = self.folder/'window.positions'
+        offsets = self.folder/'window.offsets'
+        run('build','--inline','--manifest',tokens,'--index',index)
+        run('coordinates','--input',tokens,'--index',index,'--output',coords)
+        run('text-offsets','--input',texts,'--index',index,'--output',offsets)
+        for query in ['"шторм в заливе"', '"шторм в заливе" && порт',
+                      '"дождь в горах" || "шторм в заливе"', '!"в в" || "шторм в заливе"',
+                      'шторм в заливе']:
+            for flags in [[], ['--ranked']]:
+                with self.subTest(query=query, flags=flags):
+                    answer = json.loads(run('search','--index',index,'--texts',texts,
+                                            '--text-offsets',offsets,'--positions',coords,'--lemmas',self.dictionary,
+                                            '--query',query,*flags).stdout)
+                    parts = next(r['snippet_parts'] for r in answer['results'] if r['id']=='1')
+                    self.assertIn('Што́рм в заливе', ''.join(part['text'] for part in parts))
+                    self.assertEqual([part['text'] for part in parts if part['match']],
+                                     ['Што́рм','в','заливе'])
 
     # Помещаю совпадение в середину длинной статьи и проверяю предел 280 символов, подсветку и признаки обрезки.
     def test_long_snippet_is_bounded_and_keeps_match(self):

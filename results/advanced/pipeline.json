@@ -1,8 +1,8 @@
 {
   "inputs": {
     "data/corpus/tokens.tsv": {
-      "bytes": 2177877830,
-      "mtime_ns": 1797354424286084917
+      "bytes": 2177829927,
+      "mtime_ns": 1798118223065172298
     },
     "data/corpus/texts.tsv": {
       "bytes": 2241982030,
@@ -10,54 +10,62 @@
     },
     "data/morphology/lemmas.tsv": {
       "bytes": 139979954,
-      "mtime_ns": 1796813586454269923
+      "mtime_ns": 1796813586454269886
     }
   },
-  "started": "2026-12-15T17:13:56.283982+00:00",
+  "started": "2026-12-24T13:38:41.394036+00:00",
   "stages": {
     "lemmatization": {
       "complete": true,
-      "seconds": 78.97029320799993,
-      "bytes": 2127805974
+      "seconds": 71.35357662499882,
+      "bytes": 2127747158
     },
     "index": {
       "complete": true,
-      "seconds": 92.494443915999,
-      "bytes": 676169210
+      "seconds": 94.40676337500918,
+      "bytes": 675288123
     },
     "compression": {
       "complete": true,
-      "seconds": 12.398608166000486,
-      "bytes": 263872359
+      "seconds": 12.29752383401501,
+      "bytes": 263380012
     },
     "skips": {
       "complete": true,
-      "seconds": 4.276594209000905,
-      "bytes": 56306032
+      "seconds": 3.323000875010621,
+      "bytes": 56137376
     },
     "coordinates": {
       "complete": true,
-      "seconds": 131.38000704200022,
-      "bytes": 1465345267
+      "seconds": 120.4352358749893,
+      "bytes": 1464649872
     },
     "coordinate_audit": {
       "complete": true,
-      "seconds": 18.989254000000074,
-      "bytes": 268
+      "seconds": 18.96415050001815,
+      "bytes": 266
     },
     "text_offsets": {
       "complete": true,
-      "seconds": 39.5214424170008,
+      "seconds": 39.104911166999955,
       "bytes": 1105704
     },
     "verify": {
       "complete": true,
-      "seconds": 2.6076169580010173,
-      "bytes": 263872359
+      "seconds": 2.4668367500125896,
+      "bytes": 263380012
+    },
+    "skip_benchmark": {
+      "complete": true,
+      "seconds": 32.61957516599796
+    },
+    "lemma_quality": {
+      "complete": true,
+      "seconds": 10.327830666006776
     }
   },
   "current": "complete",
-  "finished": "2026-12-15T17:20:17.044718+00:00",
+  "finished": "2026-12-24T13:45:26.750814+00:00",
   "dictionary": {
     "source": "https://opencorpora.org/files/export/dict/dict.opcorpora.xml.bz2",
     "license": "OpenCorpora dictionary data, CC BY-SA 3.0",

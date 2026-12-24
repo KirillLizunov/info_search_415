@@ -5,6 +5,7 @@
 // Дополнительные работы. Координаты поверхностных токенов задают строгую цитату;
 // леммы используются для обычного поиска. TSV корпуса читается потоково.
 #include "extensions.h"
+#include <cmath>
 #include "skips.h"
 #include <ctime>
 namespace ir {
@@ -113,6 +114,8 @@ struct CoordTerm {
 struct Coordinates {
     File file;
     Vec<CoordTerm> terms;
+    // Цепочки словоформ одной леммы, номера в цепочке начинаются с 1.
+    Vec<uint32_t> first_form, next_form;
     StringMap map;
     uint64_t data = 0;
     ~Coordinates() {
@@ -531,10 +534,115 @@ void open_texts(Index &index, const char *texts, const char *offsets) {
     if (file_size(in.fp) != 32 + index.docs.size * 8)
         fail("Invalid offsets length");
 }
+bool has_coordinates() { return coordinates.file.fp != nullptr; }
+
+// Кратчайший отрезок, содержащий все разные положительные термины запроса.
+// Координаты хранятся для словоформ, поэтому объединяем их по лемме только здесь.
+void proximity(Index &index, const Vec<uint32_t> &terms, const Vec<uint32_t> &coverage,
+               Vec<double> &bonus) {
+    if (terms.size < 2)
+        return;
+    auto &c = coordinates;
+    if (!c.first_form.size) {
+        c.first_form.resize(index.terms.size);
+        c.next_form.resize(c.terms.size);
+        for (size_t i = 0; i < c.terms.size; ++i) {
+            uint32_t id;
+            if (index.vocabulary.find(lemma(c.terms[i].text), id)) {
+                c.next_form[i] = c.first_form[id];
+                c.first_form[id] = uint32_t(i + 1);
+            }
+        }
+    }
+
+    // Читаем каждую словоформу блоками. В памяти только позиции текущей статьи
+    // и один небольшой буфер на список, даже для частых слов.
+    struct Cursor {
+        uint64_t offset, remaining, value;
+        uint32_t term, next;
+        unsigned char bytes[8 * 256];
+        size_t pos, end;
+    };
+    Vec<Cursor> streams;
+    Vec<uint32_t> heads;
+    heads.resize(index.docs.size);
+    auto advance = [&](uint32_t slot) {
+        auto &s = streams[slot - 1];
+        if (!s.remaining)
+            return;
+        if (s.pos == s.end) {
+            seek(c.file.fp, s.offset);
+            s.end = s.remaining < 256 ? size_t(s.remaining) * 8 : sizeof(s.bytes);
+            if (std::fread(s.bytes, 1, s.end, c.file.fp) != s.end)
+                fail("Truncated positions");
+            s.offset += s.end;
+            s.pos = 0;
+        }
+        uint64_t value = 0;
+        for (unsigned j = 0; j < 8; ++j)
+            value |= uint64_t(s.bytes[s.pos++]) << (8 * j);
+        uint32_t doc = uint32_t(value >> 32);
+        if (doc >= index.docs.size || uint32_t(value) >= index.docs[doc].length ||
+            (s.value != UINT64_MAX && value <= s.value))
+            fail("Invalid coordinate");
+        --s.remaining;
+        s.value = value;
+        s.next = heads[doc];
+        heads[doc] = slot;
+    };
+    for (size_t k = 0; k < terms.size; ++k) {
+        for (uint32_t i = c.first_form[terms[k]]; i; i = c.next_form[i - 1]) {
+            const auto &form = c.terms[i - 1];
+            Cursor s{};
+            s.offset = c.data + form.offset * 8;
+            s.remaining = form.count;
+            s.term = uint32_t(k);
+            s.value = UINT64_MAX;
+            streams.push(s);
+            advance(uint32_t(streams.size));
+        }
+    }
+
+    struct Occurrence { uint32_t position, term; };
+    Vec<Occurrence> hits;
+    Vec<uint32_t> counts;
+    counts.resize(terms.size);
+    for (size_t doc = 0; doc < heads.size; ++doc) {
+        hits.clear();
+        while (heads[doc]) {
+            uint32_t slot = heads[doc];
+            auto &s = streams[slot - 1];
+            heads[doc] = s.next;
+            if (coverage[doc] == terms.size)
+                hits.push({uint32_t(s.value), s.term});
+            advance(slot);
+        }
+        if (hits.size < terms.size)
+            continue;
+        sort(hits.data, hits.size, [](Occurrence a, Occurrence b) { return a.position < b.position; });
+        size_t left = 0, distinct = 0;
+        for (size_t right = 0; right < hits.size; ++right) {
+            if (++counts[hits[right].term] == 1)
+                ++distinct;
+            while (distinct == terms.size) {
+                double gap = double(hits[right].position) - hits[left].position + 1 - terms.size;
+                if (gap < 0)
+                    fail("Overlapping term positions");
+                double closeness = 1.0 / (1.0 + gap);
+                if (closeness > bonus[doc])
+                    bonus[doc] = closeness;
+                if (--counts[hits[left++].term] == 0)
+                    --distinct;
+            }
+        }
+        std::memset(counts.data, 0, counts.size * sizeof(uint32_t));
+    }
+}
+
 // ЛР10. Токенизируем цитату БЕЗ лемматизации. Для k-го слова вычитаем k из позиции.
 // Пересечение сдвинутых списков оставляет только соседние слова в одном документе.
 // Здесь я пересекаю позиции со сдвигом на номер слова: все токены цитаты должны идти подряд в одной статье.
-void exact_phrase(Index &index, const char *phrase, Vec<uint32_t> &out) {
+void exact_phrase(Index &index, const char *phrase, Vec<uint32_t> &out, Vec<PhraseMatch> *positions) {
     if (!coordinates.file.fp)
         fail("Phrase search requires --positions");
     PhraseTokens tokens;
@@ -585,14 +693,22 @@ void exact_phrase(Index &index, const char *phrase, Vec<uint32_t> &out) {
     }
     for (size_t i = 0; i < matches.size; ++i) {
         uint32_t doc = uint32_t(matches[i] >> 32);
-        if (!out.size || out[out.size - 1] != doc)
+        if (!out.size || out[out.size - 1] != doc) {
             out.push(doc);
+            if (positions && texts_file.fp) {
+                if (!positions->size)
+                    positions->resize(index.docs.size);
+                PhraseMatch &hit = (*positions)[doc];
+                if (tokens.words.size > hit.length)
+                    hit = {uint32_t(matches[i]), uint32_t(tokens.words.size)};
+            }
+        }
     }
 }
 // ЛР14. Читаем одну исходную статью, отмечаем совпадения, выбираем окно и выдаём JSON.
-// Окно ограничено 36 токенами и 280 символами; HTML-подсветку безопасно добавляет web.py.
+// Обычное окно до 36 токенов и 280 символов, длинную цитату сохраняю целиком; HTML-подсветку безопасно добавляет web.py.
 // Здесь я беру исходную статью, выбираю окно совпадений и отдаю текстовые части с признаками подсветки.
-void snippet_json(Index &index, uint32_t doc, const Vec<uint32_t> &query, FILE *output) {
+void snippet_json(Index &index, uint32_t doc, const Vec<uint32_t> &query, PhraseMatch phrase, FILE *output) {
     if (!texts_file.fp)
         return;
     seek(texts_file.fp, text_offsets[doc]);
@@ -605,83 +721,62 @@ void snippet_json(Index &index, uint32_t doc, const Vec<uint32_t> &query, FILE *
         fail("Snippet ID mismatch");
     const char *text = f[1];
     size_t n = std::strlen(text);
-    struct Span {
-        size_t start, end;
-        bool hit;
-    };
-    Vec<Span> spans;
-    // Границы берём из исходного текста: подсветка не восстанавливается из лемм.
-    for (size_t i = 0; i < n;) {
-        unsigned char c = (unsigned char)text[i];
-        bool letter = (c >= '0' && c <= '9') || (c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') ||
-                      ((c == 0xd0 || c == 0xd1) && i + 1 < n);
-        if (!letter) {
-            ++i;
-            continue;
-        }
-        size_t start = i;
-        while (i < n) {
-            unsigned char a = (unsigned char)text[i];
-            if (a < 128 && ((a >= '0' && a <= '9') || (a >= 'A' && a <= 'Z') ||
-                            (a >= 'a' && a <= 'z') || a == '-'))
-                ++i;
-            else if ((a == 0xd0 || a == 0xd1) && i + 1 < n)
-                i += 2;
-            else
-                break;
-        }
-        Vec<char> word;
-        for (size_t j = start; j < i; ++j)
-            word.push(text[j]);
-        word.push(0);
-        struct Match {
-            Index *index;
-            const Vec<uint32_t> *query;
-            bool hit = false;
-            static void emit(const char *word, void *user) {
-                auto &m = *static_cast<Match *>(user);
-                uint32_t id;
-                if (m.index->vocabulary.find(word, id))
-                    for (size_t k = 0; k < m.query->size; ++k)
-                        if ((*m.query)[k] == id) {
-                            m.hit = true;
-                            break;
-                        }
-            }
-        };
-        Match m{&index, &query, false};
-        char error[768] = {};
-        if (!ir_normalize(word.data, Match::emit, &m, error, sizeof(error)))
-            fail("%s", error);
-        spans.push({start, i, m.hit});
-    }
-    size_t best = 0, best_hits = 0, hits = 0;
+    Vec<SnippetToken> spans;
+    snippet_tokens(index, text, query, spans);
     const size_t width = 36;
-    for (size_t i = 0; i < spans.size; ++i) {
-        hits += spans[i].hit;
-        if (i >= width)
-            hits -= spans[i - width].hit;
-        if (hits > best_hits) {
-            best_hits = hits;
-            best = i + 1 >= width ? i + 1 - width : 0;
+    size_t best = 0, last = spans.size < width ? spans.size : width;
+    bool quoted = phrase.length && size_t(phrase.start) + phrase.length <= spans.size;
+    if (quoted) {
+        // Сохраняю всю цитату и до шести слов перед ней.
+        best = phrase.start > 6 ? phrase.start - 6 : 0;
+        last = best + width;
+        if (last < size_t(phrase.start) + phrase.length)
+            last = size_t(phrase.start) + phrase.length;
+        if (last > spans.size)
+            last = spans.size;
+    } else {
+        // Вклад каждой леммы равен IDF и не растёт от повторов в одном окне.
+        Vec<double> weights;
+        Vec<size_t> counts;
+        counts.resize(query.size);
+        for (size_t k = 0; k < query.size; ++k)
+            weights.push(std::log1p(double(index.docs.size) / index.terms[query[k]].df));
+        double score = 0, maximum = 0;
+        size_t left = 0, chars = 0, cursor = spans.size ? spans[0].start : 0;
+        for (size_t i = 0; i < spans.size; ++i) {
+            for (; cursor < spans[i].end; ++cursor)
+                chars += (static_cast<unsigned char>(text[cursor]) & 0xc0) != 0x80;
+            size_t k = spans[i].term;
+            if (k < query.size && ++counts[k] == 1)
+                score += weights[k];
+            while (left < i && (i - left >= width || chars > 280)) {
+                k = spans[left].term;
+                if (k < query.size && --counts[k] == 0)
+                    score -= weights[k];
+                for (size_t j = spans[left].start; j < spans[left + 1].start; ++j)
+                    chars -= (static_cast<unsigned char>(text[j]) & 0xc0) != 0x80;
+                ++left;
+            }
+            if (score > maximum + 1e-10) {
+                maximum = score;
+                best = left;
+            }
         }
+        last = best + width < spans.size ? best + width : spans.size;
     }
-    size_t begin = spans.size ? spans[best].start : 0,
-           last = best + width < spans.size ? best + width : spans.size,
-           end = last ? spans[last - 1].end : (n < 300 ? n : 300);
+    size_t begin = spans.size ? spans[best].start : 0;
+    size_t end = last ? spans[last - 1].end : (n < 300 ? n : 300);
+    if (quoted) {
+        size_t finish = spans[phrase.start + phrase.length - 1].end;
+        // Длинный контекст не должен вытеснить цитату за предел в 280 символов.
+        size_t chars = 0;
+        for (size_t j = begin; j < finish; ++j)
+            chars += (static_cast<unsigned char>(text[j]) & 0xc0) != 0x80;
+        if (chars > 280)
+            begin = spans[phrase.start].start;
+    }
     while (end < n && ((unsigned char)text[end] & 0xc0) == 0x80)
         ++end;
-    // Если совпадение далеко от начала окна, приближаем контекст к нему.
-    for (size_t i = best; i < last; ++i)
-        if (spans[i].hit) {
-            if (spans[i].start - begin > 160) {
-                size_t context = i > best + 3 ? i - 3 : best;
-                begin = spans[context].start;
-                if (spans[i].start - begin > 160)
-                    begin = spans[i].start;
-            }
-            break;
-        }
     size_t cap = begin, characters = 0;
     while (cap < end) {
         if ((static_cast<unsigned char>(text[cap]) & 0xc0) != 0x80) {
@@ -692,6 +787,8 @@ void snippet_json(Index &index, uint32_t doc, const Vec<uint32_t> &query, FILE *
         ++cap;
     }
     end = cap;
+    if (quoted && end < spans[phrase.start + phrase.length - 1].end)
+        end = spans[phrase.start + phrase.length - 1].end;
     std::fputs(",\"snippet_parts\":[", output);
     bool comma = false;
     auto part = [&](size_t a, size_t b, bool mark) {
@@ -714,7 +811,7 @@ void snippet_json(Index &index, uint32_t doc, const Vec<uint32_t> &query, FILE *
     };
     size_t cursor = begin;
     for (size_t i = best; i < last; ++i)
-        if (spans[i].hit) {
+        if (quoted ? (i >= phrase.start && i - phrase.start < phrase.length) : spans[i].term < query.size) {
             part(cursor, spans[i].start, false);
             part(spans[i].start, spans[i].end, true);
             cursor = spans[i].end;

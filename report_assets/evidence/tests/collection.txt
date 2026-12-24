@@ -1,0 +1,54 @@
+....................................
+----------------------------------------------------------------------
+Ran 36 tests in 0.112s
+
+OK
+[robots] topwar.ru: интервал между запросами 3 с
+[robots] topwar.ru: интервал между запросами 3 с
+[robots] topwar.ru: интервал между запросами 1.5 с
+[robots] ru.wikipedia.org: интервал между запросами 1 с
+[robots] topwar.ru: интервал между запросами 1.5 с
+[robots] topwar.ru: интервал между запросами 5 с
+[robots] topwar.ru: интервал между запросами 8 с
+[retry] Повтор запроса через 5 с: https://topwar.ru/123-test.html
+[robots] topwar.ru: интервал между запросами 3 с
+URL в очереди: 4
+Документов уже сохранено: 0
+[1] https://ru.wikipedia.org/wiki/A
+[2] https://topwar.ru/123-test.html
+[HTTP 429] topwar.ru: пауза 4.0 с
+[2] https://ru.wikipedia.org/wiki/B
+[3] https://topwar.ru/123-test.html
+
+Всего документов в корпусе: 3
+[retry] Повтор запроса через 5 с: https://example.org
+Перенос очереди из crawler_state.pkl в PostgreSQL...
+URL в очереди: 2
+Документов уже сохранено: 100
+[101] https://topwar.ru/123-test.html
+[request] Ошибка: DNS failure
+Соединение не восстановилось. Очередь сохранится; повторите запуск позже.
+[skip] Не HTML (image/jpeg): https://example.org/123
+[skip] Не HTML (application/pdf): https://example.org/123
+[skip] Не HTML (нет Content-Type): https://example.org/123
+[retry] Повтор запроса через 5 с: https://example.org
+[retry] Повтор запроса через 10 с: https://example.org
+[parse] Некорректная разметка: https://example.org/123: bad HTML
+Получение URL из категорий и sitemap...
+Получение URL из категорий и sitemap...
+[retry] Повтор запроса через 5 с: https://example.org
+
+Проверка обновлений: 1 документов
+[update] https://ru.wikipedia.org/wiki/Бородино
+[update] HTTP 200: сравнение содержимого статьи.
+[update] Содержимое не изменилось.
+
+Проверка завершена. Обновлено документов: 0
+
+Проверка обновлений: 1 документов
+[update] https://ru.wikipedia.org/wiki/Бородино
+[update] Документ не изменился (304).
+
+Проверка завершена. Обновлено документов: 0
+[robots] Запрещён обход: https://ru.wikipedia.org/wiki/Категория:Войны
+Википедия: найдено 1 подходящих URL

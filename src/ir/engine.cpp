@@ -823,6 +823,7 @@ struct Parser {
     size_t position = 0;
     bool implicit_or = false, operators = false;
     Vec<char *> phrases;
+    Vec<PhraseMatch> positions;
     explicit Parser(Index &i) : index(i) {}
     ~Parser() {
         for (size_t i = 0; i < phrases.size; ++i)
@@ -974,7 +975,7 @@ struct Parser {
     }
 };
 // Вычисление дерева даёт отсортированные doc-ID: AND — пересечение, OR — объединение, NOT — дополнение относительно всех документов.
-void evaluate(Parser &parser, int root, Vec<uint32_t> &output, unsigned depth = 0) {
+void evaluate(Parser &parser, int root, Vec<uint32_t> &output, unsigned depth = 0, bool negative = false) {
     // Long flat expressions produce left-deep trees. Limit independent from
     // parentheses, keeping the C++ call stack bounded for adversarial input.
     if (depth > 2048)
@@ -983,7 +984,7 @@ void evaluate(Parser &parser, int root, Vec<uint32_t> &output, unsigned depth = 
     if (n.kind == EMPTY || (n.kind == WORD && n.term == UINT32_MAX))
         return;
     if (n.kind == PHRASE) {
-        exact_phrase(parser.index, parser.phrases[n.term], output);
+        exact_phrase(parser.index, parser.phrases[n.term], output, negative ? nullptr : &parser.positions);
         return;
     }
     if (n.kind == WORD) {
@@ -1002,7 +1003,7 @@ void evaluate(Parser &parser, int root, Vec<uint32_t> &output, unsigned depth = 
             return;
     }
     Vec<uint32_t> left;
-    evaluate(parser, n.left, left, depth + 1);
+    evaluate(parser, n.left, left, depth + 1, n.kind == NOT ? !negative : negative);
     if (n.kind == NOT) {
         size_t j = 0;
         output.reserve(parser.index.docs.size - left.size);
@@ -1015,7 +1016,7 @@ void evaluate(Parser &parser, int root, Vec<uint32_t> &output, unsigned depth = 
         return;
     }
     Vec<uint32_t> right;
-    evaluate(parser, n.right, right, depth + 1);
+    evaluate(parser, n.right, right, depth + 1, negative);
     size_t i = 0, j = 0;
     output.reserve(n.kind == AND ? (left.size < right.size ? left.size : right.size)
                                  : left.size + right.size);
@@ -1090,12 +1091,42 @@ void positive_terms(const Parser &p, int root, bool negative, Vec<uint32_t> &ids
     if (n.kind == AND || n.kind == OR)
         positive_terms(p, n.right, negative, ids, depth + 1);
 }
+// Каждую лемму заголовка учитываю один раз. Вес редкого слова выше веса предлога.
+struct TitleMatch {
+    const Index &index;
+    const Vec<uint32_t> &terms;
+    const Vec<double> &weights;
+    Vec<uint32_t> &seen;
+    uint32_t doc;
+    double matched = 0;
+    size_t words = 0, matched_words = 0;
+    static void emit(const char *text, void *user) {
+        auto &m = *static_cast<TitleMatch *>(user);
+        ++m.words;
+        uint32_t id;
+        if (!m.index.vocabulary.find(text, id))
+            return;
+        size_t lo = 0, hi = m.terms.size;
+        while (lo < hi) {
+            size_t mid = (lo + hi) / 2;
+            if (m.terms[mid] < id)
+                lo = mid + 1;
+            else
+                hi = mid;
+        }
+        if (lo < m.terms.size && m.terms[lo] == id && m.seen[lo] != m.doc + 1) {
+            m.seen[lo] = m.doc + 1;
+            m.matched += m.weights[lo];
+            ++m.matched_words;
+        }
+    }
+};
 struct Hit {
     uint32_t doc;
     double score;
 };
 } // namespace
-// Сначала булевы кандидаты, затем при ranked — cosine TF-IDF, сортировка и только потом срез страницы; count относится ко всей выдаче.
+// Сначала отбор по условию, затем ранжирование всех совпадений и только потом срез страницы.
 void search(Index &index, const char *query, const SearchOptions &options, FILE *output) {
     query_comparisons = 0;
     query_jumps = 0;
@@ -1114,6 +1145,12 @@ void search(Index &index, const char *query, const SearchOptions &options, FILE 
         Vec<uint32_t> ids;
         positive_terms(parser, root, false, ids);
         sort(ids.data, ids.size, [](uint32_t a, uint32_t b) { return a < b; });
+        const bool enhanced = has_lemmas() && has_coordinates() && ids.size && matches.size;
+        Vec<uint32_t> terms, coverage, seen;
+        Vec<double> weights, near;
+        if (enhanced)
+            coverage.resize(index.docs.size);
+        double total_weight = 0, pivot = 0;
         double query_norm = 0;
         Vec<Posting> postings;
         for (size_t i = 0; i < ids.size;) {
@@ -1124,19 +1161,50 @@ void search(Index &index, const char *query, const SearchOptions &options, FILE 
             double idf = std::log1p(double(index.docs.size) / index.terms[term].df);
             double qw = (1 + std::log(double(end - i))) * idf;
             query_norm += qw * qw;
+            if (enhanced) {
+                terms.push(term);
+                weights.push(qw);
+                total_weight += qw;
+            }
             index.read_postings(term, postings);
             for (size_t j = 0; j < postings.size; ++j) {
                 const Posting &p = postings[j];
+                if (enhanced)
+                    ++coverage[p.doc];
                 scores[p.doc] += qw * (1 + std::log(double(p.tf))) * idf;
             }
             i = end;
         }
         query_norm = std::sqrt(query_norm);
+        if (enhanced) {
+            // Половина средней нормы корпуса ограничивает преимущество коротких заметок.
+            for (size_t i = 0; i < index.docs.size; ++i)
+                pivot += index.docs[i].norm;
+            pivot /= 2.0 * index.docs.size;
+            seen.resize(terms.size);
+            near.resize(index.docs.size);
+            proximity(index, terms, coverage, near);
+        }
         for (size_t i = 0; i < matches.size; ++i) {
             uint32_t id = matches[i];
             double score = query_norm > 0 && index.docs[id].norm > 0
                                ? scores[id] / (query_norm * index.docs[id].norm)
                                : 0;
+            if (enhanced && coverage[id]) {
+                const auto &doc = index.docs[id];
+                double body = scores[id] / (query_norm * std::hypot(doc.norm, pivot));
+                TitleMatch title{index, terms, weights, seen, id};
+                char error[768] = {};
+                if (!ir_normalize(doc.title, TitleMatch::emit, &title, error, sizeof(error)))
+                    fail("%s", error);
+                // При одном слове близость не определена, её долю отдаю тексту.
+                double distance_weight = terms.size > 1 ? 0.15 : 0;
+                // Полное совпадение заголовка сильнее случайного упоминания в нём.
+                double title_score = title.words ? (title.matched / total_weight) *
+                    (0.65 + 0.35 * title.matched_words / title.words) : 0;
+                score = (0.75 - distance_weight) * body + 0.25 * title_score
+                        + distance_weight * near[id];
+            }
             if (score > 1 && score < 1 + 1e-12)
                 score = 1;
             hits.push({id, score});
@@ -1171,7 +1239,8 @@ void search(Index &index, const char *query, const SearchOptions &options, FILE 
         std::fputs(",\"url\":", output);
         json_string(output, d.url);
         std::fprintf(output, ",\"score\":%.17g", h.score);
-        snippet_json(index, h.doc, snippet_terms, output);
+        snippet_json(index, h.doc, snippet_terms,
+                     parser.positions.size ? parser.positions[h.doc] : PhraseMatch{}, output);
         std::fputc('}', output);
     }
     if (options.profile) {

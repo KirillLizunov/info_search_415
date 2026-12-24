@@ -36,6 +36,8 @@ void repetitions(UnitContext& t) {
 void empty(UnitContext& t) { expect_tokens(t, "", {}); expect_tokens(t, " ,.!\t\n--", {}); }
 // Токенизатор сохраняет ё; переход к е относится к стеммеру. Длина здесь в символах, не байтах.
 void yo(UnitContext& t) {
+    expect_tokens(t, "Война́ за незави́симость Сомалиле́нда", {"война", "за", "независимость", "сомалиленда"});
+    expect_tokens(t, "сѐверо-за́пад, ёлка́!", {"северо-запад", "ёлка"});
     expect_tokens(t, "ЁМКОСТЬ мёд", {"ёмкость", "мёд"});
     t.expect_size(utf8_length("ёмкость"), 7, "Символы UTF-8");
     t.expect(valid_cyrillic(0xD0, 0x81) && valid_cyrillic(0xD1, 0x91), "Обе буквы Ё/ё допустимы");

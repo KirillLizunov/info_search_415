@@ -2,56 +2,56 @@
   {
     "group": "linguistics_unit",
     "exit_code": 0,
-    "seconds": 0.061
+    "seconds": 1.788
   },
   {
     "group": "linguistics_cli",
     "exit_code": 0,
-    "seconds": 0.352
+    "seconds": 4.787
   },
   {
     "group": "linguistics_contracts",
     "exit_code": 0,
-    "seconds": 0.112
+    "seconds": 18.517
   },
   {
     "group": "zipf_cli",
     "exit_code": 0,
-    "seconds": 0.187
+    "seconds": 0.463
   },
   {
     "group": "search_unit",
     "exit_code": 0,
-    "seconds": 0.011
+    "seconds": 0.28
   },
   {
     "group": "search_cli",
     "exit_code": 0,
-    "seconds": 1.428
+    "seconds": 54.258
   },
   {
     "group": "web",
     "exit_code": 0,
-    "seconds": 0.738
+    "seconds": 0.684
   },
   {
     "group": "stream",
     "exit_code": 0,
-    "seconds": 0.187
+    "seconds": 1.324
   },
   {
     "group": "extensions_cpp",
     "exit_code": 0,
-    "seconds": 0.177
+    "seconds": 0.43
   },
   {
     "group": "extensions",
     "exit_code": 0,
-    "seconds": 0.376
+    "seconds": 0.284
   },
   {
     "group": "collection",
     "exit_code": 0,
-    "seconds": 0.497
+    "seconds": 0.356
   }
 ]

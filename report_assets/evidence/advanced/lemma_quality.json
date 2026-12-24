@@ -1,0 +1,91 @@
+{
+  "scope": "two historical closed pools; AI judgments, no independent human review",
+  "candidate_policy": "explicit OR, same original query text; full-corpus weights, then filtered to judged pool",
+  "results": [
+    {
+      "query": "гражданские войны",
+      "mode": "stem",
+      "judged": 15,
+      "retrieved": 15,
+      "precision": 0.6666666666666666,
+      "recall": 1.0,
+      "at5": {
+        "precision": 0.8,
+        "dcg": 2.3175293653079345,
+        "ndcg": 0.7860137352654724,
+        "err": 0.6270833333333333
+      },
+      "ids_at5": [
+        "189",
+        "283",
+        "310",
+        "249",
+        "308"
+      ]
+    },
+    {
+      "query": "британские колонии",
+      "mode": "stem",
+      "judged": 15,
+      "retrieved": 13,
+      "precision": 0.38461538461538464,
+      "recall": 1.0,
+      "at5": {
+        "precision": 0.6,
+        "dcg": 2.0616063116448506,
+        "ndcg": 0.6992148198508501,
+        "err": 0.65625
+      },
+      "ids_at5": [
+        "358",
+        "369",
+        "381",
+        "383",
+        "356"
+      ]
+    },
+    {
+      "query": "гражданские войны",
+      "mode": "lemma",
+      "judged": 15,
+      "retrieved": 15,
+      "precision": 0.6666666666666666,
+      "recall": 1.0,
+      "at5": {
+        "precision": 0.6,
+        "dcg": 1.8175293653079347,
+        "ndcg": 0.6164336326286644,
+        "err": 0.5875
+      },
+      "ids_at5": [
+        "189",
+        "283",
+        "286",
+        "341",
+        "310"
+      ]
+    },
+    {
+      "query": "британские колонии",
+      "mode": "lemma",
+      "judged": 15,
+      "retrieved": 12,
+      "precision": 0.4166666666666667,
+      "recall": 1.0,
+      "at5": {
+        "precision": 0.4,
+        "dcg": 1.6309297535714575,
+        "ndcg": 0.5531464700081437,
+        "err": 0.625
+      },
+      "ids_at5": [
+        "369",
+        "383",
+        "381",
+        "382",
+        "372"
+      ]
+    }
+  ],
+  "index_header_sha256": "ffe2911de473de57990268cdd9dade65046b662df765be48fb1d51167de9c5ce"
+}

@@ -3,119 +3,119 @@
   "cases": 16,
   "passed": 16,
   "failed": 0,
-  "seconds": 0.12846095801796764,
+  "seconds": 0.38934629200957716,
   "test_cases": [
     {
       "name": "Z01 corpus_occurrences",
       "basis": "ЛР5: считаются все вхождения, включая повторы внутри одного документа",
       "status": "PASS",
       "detail": "",
-      "seconds": 0.007168957992689684
+      "seconds": 0.30575349999708124
     },
     {
       "name": "Z02 frequency_and_tie_order",
       "basis": "ЛР5: частота по убыванию, при равенстве — термин по Unicode",
       "status": "PASS",
       "detail": "",
-      "seconds": 0.005921792006120086
+      "seconds": 0.004727459017885849
     },
     {
       "name": "Z03 utf8_whitespace",
       "basis": "Границы строк обрезаются по Unicode-пробелам; внутренние пробелы сохраняются",
       "status": "PASS",
       "detail": "",
-      "seconds": 0.005831749993376434
+      "seconds": 0.004457000002730638
     },
     {
       "name": "Z04 line_endings",
       "basis": "ЛР5: LF, CRLF и CR одинаково отделяют вхождения",
       "status": "PASS",
       "detail": "",
-      "seconds": 0.00608891699812375
+      "seconds": 0.004283957998268306
     },
     {
       "name": "Z05 final_line_without_lf",
       "basis": "ЛР5: последнее вхождение без завершающего LF не теряется",
       "status": "PASS",
       "detail": "",
-      "seconds": 0.006834582978626713
+      "seconds": 0.003978124994318932
     },
     {
       "name": "Z06 empty_lines",
       "basis": "ЛР5: пустые строки и строки из пробелов не создают пустой термин",
       "status": "PASS",
       "detail": "",
-      "seconds": 0.006927832990186289
+      "seconds": 0.004168250015936792
     },
     {
       "name": "Z07 input_list_format",
       "basis": "Пустые строки списка, CRLF и последний путь без LF поддерживаются",
       "status": "PASS",
       "detail": "",
-      "seconds": 0.005236915982095525
+      "seconds": 0.0036143749894108623
     },
     {
       "name": "Z08 long_term",
       "basis": "Собственный буфер растёт; корректная UTF-8 строка длиннее начальной ёмкости не обрезается",
       "status": "PASS",
       "detail": "",
-      "seconds": 0.005857250012923032
+      "seconds": 0.004533083003479987
     },
     {
       "name": "Z09 table_growth",
       "basis": "Рехеширование и сортировка не теряют ключи при росте словаря",
       "status": "PASS",
       "detail": "",
-      "seconds": 0.011941042001126334
+      "seconds": 0.0106591249932535
     },
     {
       "name": "Z10 invalid_utf8",
       "basis": "Общий контракт UTF-8: обрыв, overlong, surrogate и неверные continuation отклоняются",
       "status": "PASS",
       "detail": "",
-      "seconds": 0.024797082995064557
+      "seconds": 0.017037957994034514
     },
     {
       "name": "Z11 nul",
       "basis": "NUL не должен тихо обрезать строку или объединять разные термины",
       "status": "PASS",
       "detail": "",
-      "seconds": 0.004340499988757074
+      "seconds": 0.003044457989744842
     },
     {
       "name": "Z12 missing_input",
       "basis": "Отсутствующий входной документ — ошибка, не молчаливое занижение частот",
       "status": "PASS",
       "detail": "",
-      "seconds": 0.004193542001303285
+      "seconds": 0.002851875004125759
     },
     {
       "name": "Z13 empty_corpus",
       "basis": "Частоты и модель Ципфа не определены для корпуса без вхождений",
       "status": "PASS",
       "detail": "",
-      "seconds": 0.012891957972897217
+      "seconds": 0.008287458011182025
     },
     {
       "name": "Z14 missing_list",
       "basis": "Отсутствующий список входов диагностируется",
       "status": "PASS",
       "detail": "",
-      "seconds": 0.004141125013120472
+      "seconds": 0.0023983749852050096
     },
     {
       "name": "Z15 output_error",
       "basis": "Ошибка создания выхода возвращает ненулевой код",
       "status": "PASS",
       "detail": "",
-      "seconds": 0.004346542002167553
+      "seconds": 0.002738624985795468
     },
     {
       "name": "Z16 arguments",
       "basis": "Число аргументов CLI проверяется до начала обработки",
       "status": "PASS",
       "detail": "",
-      "seconds": 0.011691165971569717
+      "seconds": 0.006606541981454939
     }
   ]
 }

@@ -1,0 +1,123 @@
+[
+  {
+    "query": "Бородино",
+    "documents": 504,
+    "first": [
+      "10191",
+      "10248",
+      "102570"
+    ],
+    "passed": true,
+    "ids_sha256": "a93a9ff0146e10a57a0cd603099825b19f845132b577161ca67be93f49470baa"
+  },
+  {
+    "query": "Бородинское сражение",
+    "documents": 526,
+    "first": [
+      "100332",
+      "10191",
+      "101954"
+    ],
+    "passed": true,
+    "ids_sha256": "996f0043fe0271ba4c050ad292e56c149253e63059339c2842e59e7634f83f03"
+  },
+  {
+    "query": "Куликовская битва",
+    "documents": 167,
+    "first": [
+      "10138",
+      "10153",
+      "101764"
+    ],
+    "passed": true,
+    "ids_sha256": "e862ba6f6ad5b529c5a5e2c78668c92a343b778d991575aa131ac9759e454458"
+  },
+  {
+    "query": "Бородино && Наполеон",
+    "documents": 223,
+    "first": [
+      "10191",
+      "102570",
+      "10298"
+    ],
+    "passed": true,
+    "ids_sha256": "2eaaa1d0a0ca6cb904723dc6462516a8569de30bc85c5f0aeb191ff2d6d0621b"
+  },
+  {
+    "query": "пехота || кавалерия",
+    "documents": 15462,
+    "first": [
+      "1",
+      "100033",
+      "10010"
+    ],
+    "passed": true,
+    "ids_sha256": "af2623ce4ee1930e39f14c8987a525d06d4cd89482dbd18890c387dd5ef12994"
+  },
+  {
+    "query": "танк !самолёт",
+    "documents": 9953,
+    "first": [
+      "1",
+      "100",
+      "100016"
+    ],
+    "passed": true,
+    "ids_sha256": "f668952bba8f9c23fb8292c608a68dd1b3fe427d9944e6a9520cc80a8c1b611e"
+  },
+  {
+    "query": "(танк || самолёт) && фронт",
+    "documents": 11625,
+    "first": [
+      "1",
+      "100",
+      "10004"
+    ],
+    "passed": true,
+    "ids_sha256": "92cd8c27eb9592649b1889f6bbb499b31165299790a28d162389ffb6630f14ae"
+  },
+  {
+    "query": "история && музей",
+    "documents": 8299,
+    "first": [
+      "10002",
+      "10007",
+      "10019"
+    ],
+    "passed": true,
+    "ids_sha256": "4a74ba2940918e6ac1741ec03bd4161c92d9b1ef3329b611a304242207c1dafe"
+  },
+  {
+    "query": "(архив || музей) && !выставка",
+    "documents": 14358,
+    "first": [
+      "100",
+      "10002",
+      "10004"
+    ],
+    "passed": true,
+    "ids_sha256": "3c48b330b368ecda3d9b5dbcef102c5782289fce7ecb3c69675e09c8784c8f4e"
+  },
+  {
+    "query": "рейхстаг",
+    "documents": 729,
+    "first": [
+      "10042",
+      "103386",
+      "1035"
+    ],
+    "passed": true,
+    "ids_sha256": "cbf8eea26d537073e0b9fc5a403f100ca83a3a6f3ca357bece25f09aca6e3dc4"
+  },
+  {
+    "query": "(в || и) && !(архив && музей)",
+    "documents": 136217,
+    "first": [
+      "1",
+      "100",
+      "1000"
+    ],
+    "passed": true,
+    "ids_sha256": "9ccae90cd0dee026c995f57c4da2affd73dd4b43e72e62cf5d2e094ba12bd193"
+  }
+]

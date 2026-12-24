@@ -322,7 +322,7 @@
           "score": 0
         }
       ],
-      "seconds": 0.001264,
+      "seconds": 0.001296,
       "jumps": 0,
       "comparisons": 134878
     },
@@ -631,7 +631,7 @@
           "score": 0
         }
       ],
-      "seconds": 0.001349,
+      "seconds": 0.001313,
       "jumps": 0,
       "comparisons": 133373
     },
@@ -940,9 +940,9 @@
           "score": 0
         }
       ],
-      "seconds": 0.001312,
+      "seconds": 0.001261,
       "jumps": 0,
-      "comparisons": 136279
+      "comparisons": 136277
     },
     {
       "query": "по && эскадра",
@@ -1249,7 +1249,7 @@
           "score": 0
         }
       ],
-      "seconds": 0.001962,
+      "seconds": 0.001864,
       "jumps": 0,
       "comparisons": 127533
     },
@@ -1558,9 +1558,9 @@
           "score": 0
         }
       ],
-      "seconds": 0.00444,
+      "seconds": 0.004392,
       "jumps": 0,
-      "comparisons": 108828
+      "comparisons": 108827
     },
     {
       "query": "и && рейхстаг",
@@ -1867,7 +1867,7 @@
           "score": 0
         }
       ],
-      "seconds": 0.001285,
+      "seconds": 0.00125,
       "jumps": 0,
       "comparisons": 122540
     },
@@ -2176,7 +2176,7 @@
           "score": 0
         }
       ],
-      "seconds": 0.001437,
+      "seconds": 0.001412,
       "jumps": 0,
       "comparisons": 131097
     },
@@ -2485,9 +2485,9 @@
           "score": 0
         }
       ],
-      "seconds": 0.001771,
+      "seconds": 0.001723,
       "jumps": 0,
-      "comparisons": 136817
+      "comparisons": 136815
     },
     {
       "query": "по && гарнизон",
@@ -2794,7 +2794,7 @@
           "score": 0
         }
       ],
-      "seconds": 0.003001,
+      "seconds": 0.003047,
       "jumps": 0,
       "comparisons": 127815
     },
@@ -3103,18 +3103,18 @@
           "score": 0
         }
       ],
-      "seconds": 0.001765,
+      "seconds": 0.001759,
       "jumps": 0,
-      "comparisons": 106154
+      "comparisons": 106153
     }
   ],
   "variants": [
     {
       "step": 32,
       "policy": "fixed",
-      "bytes": 90748144,
-      "train_seconds": 0.0013268,
-      "test_seconds": 0.0011352,
+      "bytes": 90576864,
+      "train_seconds": 0.001385,
+      "test_seconds": 0.0012038,
       "queries": [
         {
           "query": "и && бородино",
@@ -3421,7 +3421,7 @@
               "score": 0
             }
           ],
-          "seconds": 0.000333,
+          "seconds": 0.00034,
           "jumps": 372,
           "comparisons": 10765
         },
@@ -3730,7 +3730,7 @@
               "score": 0
             }
           ],
-          "seconds": 0.000366,
+          "seconds": 0.000375,
           "jumps": 508,
           "comparisons": 13532
         },
@@ -4039,9 +4039,9 @@
               "score": 0
             }
           ],
-          "seconds": 0.000408,
-          "jumps": 584,
-          "comparisons": 14894
+          "seconds": 0.000417,
+          "jumps": 583,
+          "comparisons": 14771
         },
         {
           "query": "по && эскадра",
@@ -4348,7 +4348,7 @@
               "score": 0
             }
           ],
-          "seconds": 0.00131,
+          "seconds": 0.001302,
           "jumps": 1564,
           "comparisons": 37714
         },
@@ -4657,9 +4657,9 @@
               "score": 0
             }
           ],
-          "seconds": 0.004217,
-          "jumps": 3003,
-          "comparisons": 83231
+          "seconds": 0.004491,
+          "jumps": 2989,
+          "comparisons": 82999
         },
         {
           "query": "и && рейхстаг",
@@ -4966,7 +4966,7 @@
               "score": 0
             }
           ],
-          "seconds": 0.000374,
+          "seconds": 0.000399,
           "jumps": 509,
           "comparisons": 12936
         },
@@ -5275,7 +5275,7 @@
               "score": 0
             }
           ],
-          "seconds": 0.000504,
+          "seconds": 0.000536,
           "jumps": 775,
           "comparisons": 18086
         },
@@ -5584,9 +5584,9 @@
               "score": 0
             }
           ],
-          "seconds": 0.00103,
-          "jumps": 1639,
-          "comparisons": 35792
+          "seconds": 0.001077,
+          "jumps": 1646,
+          "comparisons": 35998
         },
         {
           "query": "по && гарнизон",
@@ -5893,7 +5893,7 @@
               "score": 0
             }
           ],
-          "seconds": 0.002529,
+          "seconds": 0.002683,
           "jumps": 2631,
           "comparisons": 64602
         },
@@ -6202,18 +6202,18 @@
               "score": 0
             }
           ],
-          "seconds": 0.001239,
+          "seconds": 0.001324,
           "jumps": 1473,
-          "comparisons": 36077
+          "comparisons": 36070
         }
       ]
     },
     {
       "step": 128,
       "policy": "fixed",
-      "bytes": 44444656,
-      "train_seconds": 0.00144,
-      "test_seconds": 0.0013235999999999999,
+      "bytes": 44299520,
+      "train_seconds": 0.0015702,
+      "test_seconds": 0.0014010000000000001,
       "queries": [
         {
           "query": "и && бородино",
@@ -6520,7 +6520,7 @@
               "score": 0
             }
           ],
-          "seconds": 0.000425,
+          "seconds": 0.000461,
           "jumps": 265,
           "comparisons": 20035
         },
@@ -6829,7 +6829,7 @@
               "score": 0
             }
           ],
-          "seconds": 0.000492,
+          "seconds": 0.000549,
           "jumps": 312,
           "comparisons": 25771
         },
@@ -7138,9 +7138,9 @@
               "score": 0
             }
           ],
-          "seconds": 0.000517,
+          "seconds": 0.000544,
           "jumps": 362,
-          "comparisons": 28743
+          "comparisons": 28628
         },
         {
           "query": "по && эскадра",
@@ -7447,7 +7447,7 @@
               "score": 0
             }
           ],
-          "seconds": 0.001431,
+          "seconds": 0.001481,
           "jumps": 599,
           "comparisons": 59835
         },
@@ -7756,9 +7756,9 @@
               "score": 0
             }
           ],
-          "seconds": 0.004335,
-          "jumps": 815,
-          "comparisons": 98882
+          "seconds": 0.004816,
+          "jumps": 813,
+          "comparisons": 98785
         },
         {
           "query": "и && рейхстаг",
@@ -8065,7 +8065,7 @@
               "score": 0
             }
           ],
-          "seconds": 0.000492,
+          "seconds": 0.000519,
           "jumps": 327,
           "comparisons": 26645
         },
@@ -8374,7 +8374,7 @@
               "score": 0
             }
           ],
-          "seconds": 0.000684,
+          "seconds": 0.000715,
           "jumps": 451,
           "comparisons": 37874
         },
@@ -8683,9 +8683,9 @@
               "score": 0
             }
           ],
-          "seconds": 0.001294,
-          "jumps": 796,
-          "comparisons": 70625
+          "seconds": 0.001433,
+          "jumps": 793,
+          "comparisons": 70832
         },
         {
           "query": "по && гарнизон",
@@ -8992,7 +8992,7 @@
               "score": 0
             }
           ],
-          "seconds": 0.002737,
+          "seconds": 0.002895,
           "jumps": 890,
           "comparisons": 93594
         },
@@ -9301,18 +9301,18 @@
               "score": 0
             }
           ],
-          "seconds": 0.001411,
+          "seconds": 0.001443,
           "jumps": 500,
-          "comparisons": 53034
+          "comparisons": 53126
         }
       ]
     },
     {
       "step": 0,
       "policy": "ceil(sqrt(df))",
-      "bytes": 56306032,
-      "train_seconds": 0.0015904,
-      "test_seconds": 0.0014746,
+      "bytes": 56137376,
+      "train_seconds": 0.0015796,
+      "test_seconds": 0.001503,
       "queries": [
         {
           "query": "и && бородино",
@@ -9619,7 +9619,7 @@
               "score": 0
             }
           ],
-          "seconds": 0.00055,
+          "seconds": 0.000542,
           "jumps": 153,
           "comparisons": 36807
         },
@@ -9928,7 +9928,7 @@
               "score": 0
             }
           ],
-          "seconds": 0.000648,
+          "seconds": 0.000672,
           "jumps": 164,
           "comparisons": 43948
         },
@@ -10237,9 +10237,9 @@
               "score": 0
             }
           ],
-          "seconds": 0.000677,
+          "seconds": 0.000684,
           "jumps": 187,
-          "comparisons": 48274
+          "comparisons": 48176
         },
         {
           "query": "по && эскадра",
@@ -10546,7 +10546,7 @@
               "score": 0
             }
           ],
-          "seconds": 0.001611,
+          "seconds": 0.001558,
           "jumps": 266,
           "comparisons": 76902
         },
@@ -10855,9 +10855,9 @@
               "score": 0
             }
           ],
-          "seconds": 0.004466,
-          "jumps": 318,
-          "comparisons": 103691
+          "seconds": 0.004442,
+          "jumps": 322,
+          "comparisons": 103746
         },
         {
           "query": "и && рейхстаг",
@@ -11164,7 +11164,7 @@
               "score": 0
             }
           ],
-          "seconds": 0.000637,
+          "seconds": 0.000658,
           "jumps": 182,
           "comparisons": 47515
         },
@@ -11473,7 +11473,7 @@
               "score": 0
             }
           ],
-          "seconds": 0.000902,
+          "seconds": 0.000914,
           "jumps": 221,
           "comparisons": 63607
         },
@@ -11782,9 +11782,9 @@
               "score": 0
             }
           ],
-          "seconds": 0.001484,
-          "jumps": 337,
-          "comparisons": 103418
+          "seconds": 0.001572,
+          "jumps": 340,
+          "comparisons": 104443
         },
         {
           "query": "по && гарнизон",
@@ -12091,7 +12091,7 @@
               "score": 0
             }
           ],
-          "seconds": 0.002891,
+          "seconds": 0.002864,
           "jumps": 341,
           "comparisons": 110121
         },
@@ -12400,15 +12400,15 @@
               "score": 0
             }
           ],
-          "seconds": 0.001459,
+          "seconds": 0.001507,
           "jumps": 218,
-          "comparisons": 63692
+          "comparisons": 63662
         }
       ]
     }
   ],
   "chosen_step": 32,
-  "train_speedup": 1.5566777208320774,
-  "test_speedup": 1.6312544045102184,
-  "index_header_sha256": "fc17d6c6826ecad904d8b8b0fee0ac2cff18e92ec291a09ab9ec991a71abebd9"
+  "train_speedup": 1.4622382671480145,
+  "test_speedup": 1.526997840172786,
+  "index_header_sha256": "ffe2911de473de57990268cdd9dade65046b662df765be48fb1d51167de9c5ce"
 }

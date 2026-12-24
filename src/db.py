@@ -157,6 +157,18 @@ class Frontier:
         """)
         return cursor.fetchall()
 
+    def known_wikipedia_urls(self):
+        """Уже известные статьи не расходуют лимит новых адресов."""
+        with self.conn, self.conn.cursor() as cursor:
+            cursor.execute("""
+                SELECT normalized_url FROM documents
+                WHERE normalized_url LIKE 'https://ru.wikipedia.org/wiki/%'
+                UNION ALL
+                SELECT url FROM frontier
+                WHERE url LIKE 'https://ru.wikipedia.org/wiki/%' AND status <> 'error'
+            """)
+            return {row[0] for row in cursor}
+
     def add(self, urls):
         """Добавляет адреса в порядке обхода и пропускает повторы."""
         unique_urls = {}

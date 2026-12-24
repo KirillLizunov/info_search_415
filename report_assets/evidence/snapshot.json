@@ -1,0 +1,12 @@
+{
+  "documents": 138209,
+  "text_bytes": 2207883815,
+  "tsv_bytes": 2241982030,
+  "sha256": "c270e070ae0fee56ddbaedb22a39494f090d0145ce0c593f4a5f31c1027452c7",
+  "sources": {
+    "Русская Википедия": 42419,
+    "Военное обозрение": 95790
+  },
+  "exported_at_utc": "2026-12-15T17:03:14.069626+00:00",
+  "format": "id TAB text TAB title TAB url; UTF-8 LF"
+}

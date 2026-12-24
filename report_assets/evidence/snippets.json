@@ -1,0 +1,1227 @@
+{
+  "mean": 256.01213333333334,
+  "p50": 173.99150000000003,
+  "p95": 731.994,
+  "maximum": 733.5939999999999,
+  "runs": 30,
+  "rows": [
+    {
+      "query": "Куликовская битва",
+      "mode": "ranked",
+      "hits": 16007,
+      "ms": [
+        93.997,
+        90.031,
+        90.411,
+        102.926,
+        89.473
+      ],
+      "median": 90.411,
+      "top": [
+        {
+          "id": "25818",
+          "title": "Куликовская битва",
+          "url": "https://ru.wikipedia.org/wiki/%D0%9A%D1%83%D0%BB%D0%B8%D0%BA%D0%BE%D0%B2%D1%81%D0%BA%D0%B0%D1%8F_%D0%B1%D0%B8%D1%82%D0%B2%D0%B0",
+          "score": 0.4630394558827725,
+          "snippet_parts": [
+            {
+              "text": "Кулико́вская",
+              "match": true
+            },
+            {
+              "text": " ",
+              "match": false
+            },
+            {
+              "text": "би́тва",
+              "match": true
+            },
+            {
+              "text": " ( Мама́ево или Донско́е побо́ище ) — крупное сражение между объединённым русским войском (во главе с великим князем владимирским и московским Дмитрием Ивановичем ) и войском Мамаевой Орды [ 1 ] , состоявшееся 8 сентября 1380 года на Куликовом поле , недалеко",
+              "match": false
+            }
+          ],
+          "snippet_prefix": false,
+          "snippet_suffix": true
+        },
+        {
+          "id": "57839",
+          "title": "Куликовская битва. 1380 г.",
+          "url": "https://topwar.ru/82217-kulikovskaya-bitva-1380-g.html",
+          "score": 0.4214875111895441,
+          "snippet_parts": [
+            {
+              "text": "Куликовская",
+              "match": true
+            },
+            {
+              "text": " ",
+              "match": false
+            },
+            {
+              "text": "битва",
+              "match": true
+            },
+            {
+              "text": " (Мамаево побоище), сражение между объединённым русским войском во главе с московским великим князем Дмитрием Ивановичем и войском темника Золотой Орды Мамая, состоявшееся 8 сентября 1380 г.[1] на Куликовом поле ( исторической местности между реками",
+              "match": false
+            }
+          ],
+          "snippet_prefix": false,
+          "snippet_suffix": true
+        },
+        {
+          "id": "53843",
+          "title": "Куликовская битва – день русской славы и крах Мамая",
+          "url": "https://topwar.ru/125657-kulikovskaya-bitva-den-russkoy-slavy-i-krah-mamaya.html",
+          "score": 0.4214275882779762,
+          "snippet_parts": [
+            {
+              "text": "8 сентября 1380 года состоялась ",
+              "match": false
+            },
+            {
+              "text": "Куликовская",
+              "match": true
+            },
+            {
+              "text": " ",
+              "match": false
+            },
+            {
+              "text": "битва",
+              "match": true
+            },
+            {
+              "text": " – одно из знаменательнейших и интереснейших сражений в русской истории . ",
+              "match": false
+            },
+            {
+              "text": "Куликовская",
+              "match": true
+            },
+            {
+              "text": " ",
+              "match": false
+            },
+            {
+              "text": "битва",
+              "match": true
+            },
+            {
+              "text": " считается формальной датой избавления Руси от золотоордынского ига, в честь чего отмечается День воинской славы России – День победы",
+              "match": false
+            }
+          ],
+          "snippet_prefix": false,
+          "snippet_suffix": true
+        },
+        {
+          "id": "101764",
+          "title": "Россия отмечает День победы русских полков в Куликовской битве",
+          "url": "https://topwar.ru/250346-rossija-otmechaet-den-pobedy-russkih-polkov-v-kulikovskoj-bitve.html",
+          "score": 0.4180704405474337,
+          "snippet_parts": [
+            {
+              "text": "21 сентября в России отмечается День воинской славы в честь победы русских полков во главе с великим князем Дмитрием Донским над войском Орды в ",
+              "match": false
+            },
+            {
+              "text": "Куликовской",
+              "match": true
+            },
+            {
+              "text": " ",
+              "match": false
+            },
+            {
+              "text": "битве",
+              "match": true
+            },
+            {
+              "text": ". Историки называют это событие важнейшим шагом на пути к восстановлению",
+              "match": false
+            }
+          ],
+          "snippet_prefix": false,
+          "snippet_suffix": true
+        },
+        {
+          "id": "122796",
+          "title": "Сегодня в России отмечается День победы русских полков в Куликовской битве",
+          "url": "https://topwar.ru/226512-segodnja-v-rossii-otmechaetsja-den-pobedy-russkih-polkov-v-kulikovskoj-bitve.html",
+          "score": 0.40753166933872864,
+          "snippet_parts": [
+            {
+              "text": "русской армии была полной, был захвачен весь лагерь и обоз ордынцев. Однако и русская рать в ходе сражения понесла большие потери. Семь дней наши героические предки собирали и хоронили в братских могилах павших воинов. ",
+              "match": false
+            },
+            {
+              "text": "Куликовская",
+              "match": true
+            },
+            {
+              "text": " ",
+              "match": false
+            },
+            {
+              "text": "битва",
+              "match": true
+            }
+          ],
+          "snippet_prefix": true,
+          "snippet_suffix": true
+        }
+      ]
+    },
+    {
+      "query": "Бородино && Наполеон",
+      "mode": "ranked",
+      "hits": 223,
+      "ms": [
+        9.731,
+        9.055,
+        9.018999999999998,
+        11.995000000000001,
+        8.837
+      ],
+      "median": 9.055,
+      "top": [
+        {
+          "id": "48382",
+          "title": "Русские вправе не считать Бородино поражением",
+          "url": "https://topwar.ru/162417-russkie-vprave-ne-schitat-borodino-porazheniem.html",
+          "score": 0.2776539992809772,
+          "snippet_parts": [
+            {
+              "text": "раз и новых, пока к этому не последовал приказ главнокомандующего. Великий русский художник В.В. Верещагин отнюдь не случайно изобразил «Конец Бородинского боя» с французской стороны О позиции и силах сторон ",
+              "match": false
+            },
+            {
+              "text": "Наполеон",
+              "match": true
+            },
+            {
+              "text": " сам признавал, что ",
+              "match": false
+            },
+            {
+              "text": "Бородино",
+              "match": true
+            }
+          ],
+          "snippet_prefix": true,
+          "snippet_suffix": true
+        },
+        {
+          "id": "53946",
+          "title": "День воинской славы России. Бородино, исторические аспекты через 205 лет",
+          "url": "https://topwar.ru/124429-den-voinskoy-slavy-rossii-borodino-istoricheskie-aspekty-cherez-205-let.html",
+          "score": 0.24190083273094273,
+          "snippet_parts": [
+            {
+              "text": "наше время и располагается Бородинский музей-заповедник площадью около 15 тысяч гектаров. «И вот нашли большое поле. Есть разгуляться где на воле…» (М. Ю. Лермонтов, «",
+              "match": false
+            },
+            {
+              "text": "Бородино",
+              "match": true
+            },
+            {
+              "text": "») Хотя французы называют сражение «при Москва-реке» генеральным неспроста. Потери армии ",
+              "match": false
+            },
+            {
+              "text": "Наполеона",
+              "match": true
+            }
+          ],
+          "snippet_prefix": true,
+          "snippet_suffix": true
+        },
+        {
+          "id": "84372",
+          "title": "Бородино: битва, определившая ход истории",
+          "url": "https://topwar.ru/270518-borodino-bitva-opredelivshaja-hod-istorii.html",
+          "score": 0.22922989054286969,
+          "snippet_parts": [
+            {
+              "text": "истории – День Бородинского сражения. Эта битва, состоявшаяся 7 сентября 1812 года у деревни ",
+              "match": false
+            },
+            {
+              "text": "Бородино",
+              "match": true
+            },
+            {
+              "text": " (125 км от Москвы), стала кульминацией противостояния двух великих армий: русской под командованием Михаила Кутузова и французской во главе с императором ",
+              "match": false
+            },
+            {
+              "text": "Наполеоном",
+              "match": true
+            }
+          ],
+          "snippet_prefix": true,
+          "snippet_suffix": true
+        },
+        {
+          "id": "5791",
+          "title": "Березина: оболганная победа",
+          "url": "https://topwar.ru/282842-berezina-obolgannaja-pobeda.html",
+          "score": 0.21942487337573774,
+          "snippet_parts": [
+            {
+              "text": "проекции можно обнаружить у таких классиков русской литературы как Михаил Юрьевич Лермонтов и Лев Николаевич Толстой. Поэтому наше восприятие тех событий неизбежно искажается литературной призмой. Наиболее воспетым сражением оказывается ",
+              "match": false
+            },
+            {
+              "text": "Бородино",
+              "match": true
+            },
+            {
+              "text": ", а победителем ",
+              "match": false
+            },
+            {
+              "text": "Наполеона",
+              "match": true
+            },
+            {
+              "text": " становитс",
+              "match": false
+            }
+          ],
+          "snippet_prefix": true,
+          "snippet_suffix": true
+        },
+        {
+          "id": "52533",
+          "title": "Фельдмаршал Кутузов в 1812 году",
+          "url": "https://topwar.ru/142177-feldmarshal-mikutuzov-v-1812-godu.html",
+          "score": 0.2119221930731135,
+          "snippet_parts": [
+            {
+              "text": "работа Е.В.Тарле \"Нашествие ",
+              "match": false
+            },
+            {
+              "text": "Наполеона",
+              "match": true
+            },
+            {
+              "text": " на Россию\". В условиях сильнейшего административного давления и угрозы репресий, 77-летний академик вынужден был уступить и написать две статьи в \"нужном\" направлении (\"М.И.Кутузов – полководец и дипломат\" и \"",
+              "match": false
+            },
+            {
+              "text": "Бородино",
+              "match": true
+            }
+          ],
+          "snippet_prefix": true,
+          "snippet_suffix": true
+        }
+      ]
+    },
+    {
+      "query": "знамя Победы",
+      "mode": "ranked",
+      "hits": 30613,
+      "ms": [
+        179.373,
+        174.40900000000002,
+        173.574,
+        182.708,
+        218.635
+      ],
+      "median": 179.373,
+      "top": [
+        {
+          "id": "6611",
+          "title": "Знамя Победы",
+          "url": "https://ru.wikipedia.org/wiki/%D0%97%D0%BD%D0%B0%D0%BC%D1%8F_%D0%9F%D0%BE%D0%B1%D0%B5%D0%B4%D1%8B",
+          "score": 0.4430407318357087,
+          "snippet_parts": [
+            {
+              "text": "У этого термина существуют и другие значения, см. ",
+              "match": false
+            },
+            {
+              "text": "Знамя",
+              "match": true
+            },
+            {
+              "text": " ",
+              "match": false
+            },
+            {
+              "text": "Победы",
+              "match": true
+            },
+            {
+              "text": " (значения) . Запрос «",
+              "match": false
+            },
+            {
+              "text": "Знамя",
+              "match": true
+            },
+            {
+              "text": " ",
+              "match": false
+            },
+            {
+              "text": "Победы",
+              "match": true
+            },
+            {
+              "text": " над Рейхстагом» перенаправляется сюда; см. также другие значения . ",
+              "match": false
+            },
+            {
+              "text": "Зна́мя",
+              "match": true
+            },
+            {
+              "text": " ",
+              "match": false
+            },
+            {
+              "text": "Побе́ды",
+              "match": true
+            },
+            {
+              "text": " — штурмовое ",
+              "match": false
+            },
+            {
+              "text": "знамя",
+              "match": true
+            },
+            {
+              "text": " 150-й ордена Кутузова II степени Идрицкой стрелковой дивизии , водружённое 1",
+              "match": false
+            }
+          ],
+          "snippet_prefix": false,
+          "snippet_suffix": true
+        },
+        {
+          "id": "7268",
+          "title": "Знамя Победы над рейхстагом (фото Халдея)",
+          "url": "https://ru.wikipedia.org/wiki/%D0%97%D0%BD%D0%B0%D0%BC%D1%8F_%D0%9F%D0%BE%D0%B1%D0%B5%D0%B4%D1%8B_%D0%BD%D0%B0%D0%B4_%D1%80%D0%B5%D0%B9%D1%85%D1%81%D1%82%D0%B0%D0%B3%D0%BE%D0%BC_(%D1%84%D0%BE%D1%82%D0%BE_%D0%A5%D0%B0%D0%BB%D0%B4%D0%B5%D1%8F)",
+          "score": 0.3999662506301164,
+          "snippet_parts": [
+            {
+              "text": "У этого термина существуют и другие значения, см. ",
+              "match": false
+            },
+            {
+              "text": "Знамя",
+              "match": true
+            },
+            {
+              "text": " ",
+              "match": false
+            },
+            {
+              "text": "Победы",
+              "match": true
+            },
+            {
+              "text": " над Рейхстагом (фото) . «",
+              "match": false
+            },
+            {
+              "text": "Знамя",
+              "match": true
+            },
+            {
+              "text": " ",
+              "match": false
+            },
+            {
+              "text": "Победы",
+              "match": true
+            },
+            {
+              "text": " над рейхстагом» (в некоторых источниках — «Красное ",
+              "match": false
+            },
+            {
+              "text": "знамя",
+              "match": true
+            },
+            {
+              "text": " над рейхстагом» ) — серия снимков советского военного корреспондента Е. А. Халдея , сделанных 2 мая 1945",
+              "match": false
+            }
+          ],
+          "snippet_prefix": false,
+          "snippet_suffix": true
+        },
+        {
+          "id": "110739",
+          "title": "На территории украинского посольства в Москве подняты флаг России и Знамя Победы",
+          "url": "https://topwar.ru/240250-na-territorii-ukrainskogo-posolstva-v-moskve-podnjaty-flag-rossii-i-znamja-pobedy.html",
+          "score": 0.38587740557469863,
+          "snippet_parts": [
+            {
+              "text": "На территории, прилегающей к зданию украинского посольства в Москве, подняты флаг России и ",
+              "match": false
+            },
+            {
+              "text": "Знамя",
+              "match": true
+            },
+            {
+              "text": " ",
+              "match": false
+            },
+            {
+              "text": "Победы",
+              "match": true
+            },
+            {
+              "text": ". ",
+              "match": false
+            },
+            {
+              "text": "Знамена",
+              "match": true
+            },
+            {
+              "text": " гордо развеваются. Таким образом, возле расположенного в Леонтьевском переулке здания украинской дипмиссии на флагштоке, с которого был ранее снят флаг",
+              "match": false
+            }
+          ],
+          "snippet_prefix": false,
+          "snippet_suffix": true
+        },
+        {
+          "id": "109187",
+          "title": "На Бранденбургские ворота Берлина спроецировано Знамя Победы",
+          "url": "https://topwar.ru/242013-glavnaja-dostoprimechatelnost-berlina-okrasilas-znamenem-pobedy.html",
+          "score": 0.3837608371524723,
+          "snippet_parts": [
+            {
+              "text": "Бранденбургские ворота, являющиеся главным символом немецкой столицы города Берлина, окрасились в советское красное ",
+              "match": false
+            },
+            {
+              "text": "Знамя",
+              "match": true
+            },
+            {
+              "text": " ",
+              "match": false
+            },
+            {
+              "text": "Победы",
+              "match": true
+            },
+            {
+              "text": " с серпом и молотом. Главная достопримечательность города является местом для проекции на разную тематику. Однако в преддверии Дня ",
+              "match": false
+            },
+            {
+              "text": "Победы",
+              "match": true
+            },
+            {
+              "text": " кто-то напомни",
+              "match": false
+            }
+          ],
+          "snippet_prefix": false,
+          "snippet_suffix": true
+        },
+        {
+          "id": "104860",
+          "title": "Над селом Новосёловка Первая в ДНР водружено знамя Победы",
+          "url": "https://topwar.ru/246945-na-odnom-iz-zdanij-novoselovki-pervoj-v-dnr-vodruzhen-krasnyj-flag-pobedy.html",
+          "score": 0.36329168204624995,
+          "snippet_parts": [
+            {
+              "text": "что говорит о его полном освобождении. К слову, о последнем. О переходе вышеупомянутого населенного пункта под контроль российских войск свидетельствуют и опубликованные кадры объективного контроля. Так, на одном из видео, снятом дроном , отчетливо видно ",
+              "match": false
+            },
+            {
+              "text": "знамя",
+              "match": true
+            },
+            {
+              "text": " ",
+              "match": false
+            },
+            {
+              "text": "Победы",
+              "match": true
+            }
+          ],
+          "snippet_prefix": true,
+          "snippet_suffix": true
+        }
+      ]
+    },
+    {
+      "query": "британские колонии",
+      "mode": "ranked",
+      "hits": 21036,
+      "ms": [
+        126.277,
+        129.394,
+        125.646,
+        140.269,
+        275.766
+      ],
+      "median": 129.394,
+      "top": [
+        {
+          "id": "138481",
+          "title": "Британская газета: Лондон получает российские нефтепродукты через свою бывшую колонию",
+          "url": "https://topwar.ru/208803-the-daily-telegraph-london-poluchaet-rossijskie-nefteprodukty-cherez-svoju-byvshuju-koloniju.html",
+          "score": 0.37267735338660357,
+          "snippet_parts": [
+            {
+              "text": "Британская",
+              "match": true
+            },
+            {
+              "text": " газета The Daily Telegraph отмечает, что на фоне усиливающихся антироссийских санкций Запада Великобритания нашла «черный ход», чтобы продолжать получать нефтепродукты из России. Таким ходом стала бывшая ",
+              "match": false
+            },
+            {
+              "text": "британская",
+              "match": true
+            },
+            {
+              "text": " ",
+              "match": false
+            },
+            {
+              "text": "колония",
+              "match": true
+            },
+            {
+              "text": " - Индия. Подобного рода поставки через посредн",
+              "match": false
+            }
+          ],
+          "snippet_prefix": false,
+          "snippet_suffix": true
+        },
+        {
+          "id": "9878",
+          "title": "Аденская колония",
+          "url": "https://ru.wikipedia.org/wiki/%D0%90%D0%B4%D0%B5%D0%BD%D1%81%D0%BA%D0%B0%D1%8F_%D0%BA%D0%BE%D0%BB%D0%BE%D0%BD%D0%B8%D1%8F",
+          "score": 0.34412027490519703,
+          "snippet_parts": [
+            {
+              "text": "Не следует путать с Протекторатом Аден . Аденская ",
+              "match": false
+            },
+            {
+              "text": "коло́ния",
+              "match": true
+            },
+            {
+              "text": " ( англ. Aden Colony ) или Коронная ",
+              "match": false
+            },
+            {
+              "text": "колония",
+              "match": true
+            },
+            {
+              "text": " Аден ( англ. Colony of Aden , араб. مستعمرة عدن ‎ ) — колониальное владение ",
+              "match": false
+            },
+            {
+              "text": "Британской",
+              "match": true
+            },
+            {
+              "text": " империи на юго-западной оконечности Аравийского полуострова , образовавшееся 1 апреля 1937 ",
+              "match": false
+            }
+          ],
+          "snippet_prefix": false,
+          "snippet_suffix": true
+        },
+        {
+          "id": "59902",
+          "title": "Мифы немецких колоний",
+          "url": "https://topwar.ru/54059-mify-nemeckih-koloniy.html",
+          "score": 0.320642913853765,
+          "snippet_parts": [
+            {
+              "text": "фон Трайтшке, — пишет исследователь Сергей Буталий, —который заявлял, что ",
+              "match": false
+            },
+            {
+              "text": "Британская",
+              "match": true
+            },
+            {
+              "text": " империя была «чистым обманом, который скоро кончится». Английская идея свободы и учета интересов туземного населения казалась ему слишком сентиментальной и слабой, и он призывал осваивать ",
+              "match": false
+            },
+            {
+              "text": "колонии",
+              "match": true
+            }
+          ],
+          "snippet_prefix": true,
+          "snippet_suffix": true
+        },
+        {
+          "id": "25613",
+          "title": "Вторжение в Капскую колонию",
+          "url": "https://ru.wikipedia.org/wiki/%D0%92%D1%82%D0%BE%D1%80%D0%B6%D0%B5%D0%BD%D0%B8%D0%B5_%D0%B2_%D0%9A%D0%B0%D0%BF%D1%81%D0%BA%D1%83%D1%8E_%D0%BA%D0%BE%D0%BB%D0%BE%D0%BD%D0%B8%D1%8E",
+          "score": 0.31535545083742805,
+          "snippet_parts": [
+            {
+              "text": "Вторжение в Капскую ",
+              "match": false
+            },
+            {
+              "text": "колонию",
+              "match": true
+            },
+            {
+              "text": " , также известное как Битва при Муйзенберге , — ",
+              "match": false
+            },
+            {
+              "text": "британская",
+              "match": true
+            },
+            {
+              "text": " военная экспедиция, предпринятая в 1795 году против Голландской Капской ",
+              "match": false
+            },
+            {
+              "text": "колонии",
+              "match": true
+            },
+            {
+              "text": " [англ.] на мысе Доброй Надежды . Голландская ",
+              "match": false
+            },
+            {
+              "text": "колония",
+              "match": true
+            },
+            {
+              "text": ", основанная и контролируемая Голландской (Объединенной) Ост-",
+              "match": false
+            }
+          ],
+          "snippet_prefix": false,
+          "snippet_suffix": true
+        },
+        {
+          "id": "6291",
+          "title": "Германские колонии и протектораты в Первой мировой войне",
+          "url": "https://ru.wikipedia.org/wiki/%D0%93%D0%B5%D1%80%D0%BC%D0%B0%D0%BD%D1%81%D0%BA%D0%B8%D0%B5_%D0%BA%D0%BE%D0%BB%D0%BE%D0%BD%D0%B8%D0%B8_%D0%B8_%D0%BF%D1%80%D0%BE%D1%82%D0%B5%D0%BA%D1%82%D0%BE%D1%80%D0%B0%D1%82%D1%8B_%D0%B2_%D0%9F%D0%B5%D1%80%D0%B2%D0%BE%D0%B9_%D0%BC%D0%B8%D1%80%D0%BE%D0%B2%D0%BE%D0%B9_%D0%B2%D0%BE%D0%B9%D0%BD%D0%B5",
+          "score": 0.2990028252360445,
+          "snippet_parts": [
+            {
+              "text": "протектораты и концессии Германии Германские ",
+              "match": false
+            },
+            {
+              "text": "колонии",
+              "match": true
+            },
+            {
+              "text": " и протектораты вступили в Первую мировою войну вместе с Германской империей на стороне Центральных держав . Африканские ",
+              "match": false
+            },
+            {
+              "text": "колонии",
+              "match": true
+            },
+            {
+              "text": " Восточная Африка Основная статья: Восточноафриканская кампания (Первая мировая война) ",
+              "match": false
+            },
+            {
+              "text": "Британское",
+              "match": true
+            },
+            {
+              "text": " вт",
+              "match": false
+            }
+          ],
+          "snippet_prefix": true,
+          "snippet_suffix": true
+        }
+      ]
+    },
+    {
+      "query": "оборона Москвы",
+      "mode": "ranked",
+      "hits": 62492,
+      "ms": [
+        379.90000000000003,
+        382.89,
+        426.244,
+        417.674,
+        731.994
+      ],
+      "median": 417.674,
+      "top": [
+        {
+          "id": "24831",
+          "title": "Противовоздушная оборона Москвы",
+          "url": "https://ru.wikipedia.org/wiki/%D0%9F%D1%80%D0%BE%D1%82%D0%B8%D0%B2%D0%BE%D0%B2%D0%BE%D0%B7%D0%B4%D1%83%D1%88%D0%BD%D0%B0%D1%8F_%D0%BE%D0%B1%D0%BE%D1%80%D0%BE%D0%BD%D0%B0_%D0%9C%D0%BE%D1%81%D0%BA%D0%B2%D1%8B",
+          "score": 0.40629122088547,
+          "snippet_parts": [
+            {
+              "text": "Солдаты , обороняющие ",
+              "match": false
+            },
+            {
+              "text": "Москву",
+              "match": true
+            },
+            {
+              "text": " во время Великой Отечественной войны, готовят зенитные орудия в парке культуры имени М. Горького к отражению налёта немецких самолётов. Противовоздушная ",
+              "match": false
+            },
+            {
+              "text": "оборона",
+              "match": true
+            },
+            {
+              "text": " ",
+              "match": false
+            },
+            {
+              "text": "Москвы",
+              "match": true
+            },
+            {
+              "text": " ( ПВО ",
+              "match": false
+            },
+            {
+              "text": "Москвы",
+              "match": true
+            },
+            {
+              "text": " ) — система организационных мер по обеспечению защиты (",
+              "match": false
+            },
+            {
+              "text": "обороны",
+              "match": true
+            },
+            {
+              "text": ") Москов",
+              "match": false
+            }
+          ],
+          "snippet_prefix": false,
+          "snippet_suffix": true
+        },
+        {
+          "id": "60167",
+          "title": "70 лет назад была учреждена медаль «За оборону Москвы»",
+          "url": "https://topwar.ru/46174-70-let-nazad-byla-uchrezhdena-medal-za-oboronu-moskvy.html",
+          "score": 0.38716973847253944,
+          "snippet_parts": [
+            {
+              "text": "Ровно 70 лет назад, 1 мая 1944 года в Советском Союзе была учреждена новая государственная награда – медаль «За ",
+              "match": false
+            },
+            {
+              "text": "оборону",
+              "match": true
+            },
+            {
+              "text": " ",
+              "match": false
+            },
+            {
+              "text": "Москвы",
+              "match": true
+            },
+            {
+              "text": "». Автором эскиза медали стал художник Н. И. Москалев. Данная награда стала одной из самых массовых в",
+              "match": false
+            }
+          ],
+          "snippet_prefix": false,
+          "snippet_suffix": true
+        },
+        {
+          "id": "50925",
+          "title": "«Битвы шифровальщиков» при обороне Москвы",
+          "url": "https://topwar.ru/155091-bitvy-shifrovalschikov-pri-oborone-moskvy.html",
+          "score": 0.3724173982144875,
+          "snippet_parts": [
+            {
+              "text": "на помощь ",
+              "match": false
+            },
+            {
+              "text": "Москве",
+              "match": true
+            },
+            {
+              "text": " с Дальнего Востока и Сибири. В общей сложности советское руководство ослабило группировку войск на востоке на 15 стрелковых и 3 кавалерийские дивизии, 1700 танков и 1500 самолетов. О значении таких сил в ",
+              "match": false
+            },
+            {
+              "text": "обороне",
+              "match": true
+            }
+          ],
+          "snippet_prefix": true,
+          "snippet_suffix": true
+        },
+        {
+          "id": "131182",
+          "title": "Оборона неба над Москвой в годы Великой Отечественной войны",
+          "url": "https://topwar.ru/217006-oborona-neba-nad-moskvoj-v-gody-velikoj-otechestvennoj-vojny.html",
+          "score": 0.3713416197769716,
+          "snippet_parts": [
+            {
+              "text": "Отечественной войны, в Подмосковье на базе уже существовавших разрозненных эскадрилий была создана 57-я истребительная авиабригада. В нее вошли 16, 27, 34, а также 11 и 24 авиаполки. Эти соединения стали основой будущей истребительной воздушной ",
+              "match": false
+            },
+            {
+              "text": "обороны",
+              "match": true
+            },
+            {
+              "text": " ",
+              "match": false
+            },
+            {
+              "text": "Москвы",
+              "match": true
+            }
+          ],
+          "snippet_prefix": true,
+          "snippet_suffix": true
+        },
+        {
+          "id": "591",
+          "title": "Оборона",
+          "url": "https://ru.wikipedia.org/wiki/%D0%9E%D0%B1%D0%BE%D1%80%D0%BE%D0%BD%D0%B0",
+          "score": 0.30011521650126055,
+          "snippet_parts": [
+            {
+              "text": "РЭБ) и так далее. Примеры ",
+              "match": false
+            },
+            {
+              "text": "Оборона",
+              "match": true
+            },
+            {
+              "text": " Киева (1240) ; ",
+              "match": false
+            },
+            {
+              "text": "Оборона",
+              "match": true
+            },
+            {
+              "text": " Севастополя (1854—1855) ; ",
+              "match": false
+            },
+            {
+              "text": "Оборона",
+              "match": true
+            },
+            {
+              "text": " Порт-Артура ; Петропавловская ",
+              "match": false
+            },
+            {
+              "text": "оборона",
+              "match": true
+            },
+            {
+              "text": " ; ",
+              "match": false
+            },
+            {
+              "text": "Оборона",
+              "match": true
+            },
+            {
+              "text": " Шипки ; ",
+              "match": false
+            },
+            {
+              "text": "Оборона",
+              "match": true
+            },
+            {
+              "text": " Ханко ; ",
+              "match": false
+            },
+            {
+              "text": "Оборона",
+              "match": true
+            },
+            {
+              "text": " Севастополя (1941—1942) ; ",
+              "match": false
+            },
+            {
+              "text": "Оборона",
+              "match": true
+            },
+            {
+              "text": " Киева (1941) ; ",
+              "match": false
+            },
+            {
+              "text": "Оборона",
+              "match": true
+            },
+            {
+              "text": " Сталинграда ; ",
+              "match": false
+            },
+            {
+              "text": "Оборона",
+              "match": true
+            },
+            {
+              "text": " Заполярья ; ",
+              "match": false
+            },
+            {
+              "text": "Оборона",
+              "match": true
+            },
+            {
+              "text": " ",
+              "match": false
+            },
+            {
+              "text": "Москвы",
+              "match": true
+            },
+            {
+              "text": " ; ",
+              "match": false
+            },
+            {
+              "text": "О",
+              "match": true
+            }
+          ],
+          "snippet_prefix": true,
+          "snippet_suffix": true
+        }
+      ]
+    },
+    {
+      "query": "военный флот",
+      "mode": "ranked",
+      "hits": 88942,
+      "ms": [
+        559.4789999999999,
+        558.498,
+        589.4509999999999,
+        733.5939999999999,
+        659.114
+      ],
+      "median": 589.4509999999999,
+      "top": [
+        {
+          "id": "41089",
+          "title": "«Надувной» военный флот Украины",
+          "url": "https://topwar.ru/181412-naduvnoj-voennyj-flot-ukrainy.html",
+          "score": 0.39152368258055703,
+          "snippet_parts": [
+            {
+              "text": "по ту сторону нашей границы. Стратегия возможного Любое ",
+              "match": false
+            },
+            {
+              "text": "военное",
+              "match": true
+            },
+            {
+              "text": " строительство начинается с проработки теоретических аспектов последующей практической деятельности. К счастью или же к сожалению, Украине с этим чрезвычайно не повезло: после потери практически всего ",
+              "match": false
+            },
+            {
+              "text": "флота",
+              "match": true
+            },
+            {
+              "text": " в",
+              "match": false
+            }
+          ],
+          "snippet_prefix": true,
+          "snippet_suffix": true
+        },
+        {
+          "id": "35577",
+          "title": "Список главнокомандующих военным флотом России",
+          "url": "https://ru.wikipedia.org/wiki/%D0%A1%D0%BF%D0%B8%D1%81%D0%BE%D0%BA_%D0%B3%D0%BB%D0%B0%D0%B2%D0%BD%D0%BE%D0%BA%D0%BE%D0%BC%D0%B0%D0%BD%D0%B4%D1%83%D1%8E%D1%89%D0%B8%D1%85_%D0%B2%D0%BE%D0%B5%D0%BD%D0%BD%D1%8B%D0%BC_%D1%84%D0%BB%D0%BE%D1%82%D0%BE%D0%BC_%D0%A0%D0%BE%D1%81%D1%81%D0%B8%D0%B8",
+          "score": 0.3892386894594958,
+          "snippet_parts": [
+            {
+              "text": "сил России. Воинская должность в различные годы называлась по-разному, как и высший орган ",
+              "match": false
+            },
+            {
+              "text": "военного",
+              "match": true
+            },
+            {
+              "text": " управления , отвечающего за оборону государства на воде. Воинские звания руководителей ",
+              "match": false
+            },
+            {
+              "text": "военных",
+              "match": true
+            },
+            {
+              "text": " ведомств представлены на момент ухода с соответствующей должности. Командующие ",
+              "match": false
+            },
+            {
+              "text": "флота",
+              "match": true
+            },
+            {
+              "text": " д",
+              "match": false
+            }
+          ],
+          "snippet_prefix": true,
+          "snippet_suffix": true
+        },
+        {
+          "id": "53513",
+          "title": "Зачем Российской империи военный флот?",
+          "url": "https://topwar.ru/129618-zachem-rossiyskoy-imperii-voennyy-flot.html",
+          "score": 0.38348860582820055,
+          "snippet_parts": [
+            {
+              "text": "споров между сторонниками и противниками «большого ",
+              "match": false
+            },
+            {
+              "text": "флота",
+              "match": true
+            },
+            {
+              "text": "». Тезис о том, что Россия является одной из крупнейших мировых держав, и как таковой ",
+              "match": false
+            },
+            {
+              "text": "флот",
+              "match": true
+            },
+            {
+              "text": " ей необходим, парируется тезисом, что Россия — континентальная держава, которая не особо нуждается в ",
+              "match": false
+            },
+            {
+              "text": "военном",
+              "match": true
+            }
+          ],
+          "snippet_prefix": true,
+          "snippet_suffix": true
+        },
+        {
+          "id": "8810",
+          "title": "Национальный военный флот Парагвая",
+          "url": "https://ru.wikipedia.org/wiki/%D0%9D%D0%B0%D1%86%D0%B8%D0%BE%D0%BD%D0%B0%D0%BB%D1%8C%D0%BD%D1%8B%D0%B9_%D0%B2%D0%BE%D0%B5%D0%BD%D0%BD%D1%8B%D0%B9_%D1%84%D0%BB%D0%BE%D1%82_%D0%9F%D0%B0%D1%80%D0%B0%D0%B3%D0%B2%D0%B0%D1%8F",
+          "score": 0.3806725554895344,
+          "snippet_parts": [
+            {
+              "text": "Национальный ",
+              "match": false
+            },
+            {
+              "text": "военный",
+              "match": true
+            },
+            {
+              "text": " ",
+              "match": false
+            },
+            {
+              "text": "флот",
+              "match": true
+            },
+            {
+              "text": " Парагвая ( исп. Armada Nacional de Paraguay ) — род войск вооружённых сил Республики Парагвай , предназначенный для действий на водных путях страны. Так как у Республики Парагвай нет выхода к морю, ",
+              "match": false
+            },
+            {
+              "text": "военный",
+              "match": true
+            },
+            {
+              "text": " ",
+              "match": false
+            },
+            {
+              "text": "флот",
+              "match": true
+            },
+            {
+              "text": " базируется и осуществляет",
+              "match": false
+            }
+          ],
+          "snippet_prefix": false,
+          "snippet_suffix": true
+        },
+        {
+          "id": "56978",
+          "title": "Как в России появился первый устав военного флота",
+          "url": "https://topwar.ru/89792-kak-v-rossii-poyavilsya-pervyy-ustav-voennogo-flota.html",
+          "score": 0.37617748007148943,
+          "snippet_parts": [
+            {
+              "text": "доброму управлению в бытности ",
+              "match": false
+            },
+            {
+              "text": "флота",
+              "match": true
+            },
+            {
+              "text": " на море» Появлением полноценного военно-морского ",
+              "match": false
+            },
+            {
+              "text": "флота",
+              "match": true
+            },
+            {
+              "text": " Россия обязана своему первому императору — Петру I. Но в этом утверждении есть немалая доля образности: ведь не своими же руками царь строил каждый новый ",
+              "match": false
+            },
+            {
+              "text": "военный",
+              "match": true
+            }
+          ],
+          "snippet_prefix": true,
+          "snippet_suffix": true
+        }
+      ]
+    }
+  ]
+}

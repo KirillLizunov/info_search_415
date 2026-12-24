@@ -2,9 +2,9 @@
   "full_result_lists": 22,
   "hashes": {
     "raw/False": "18fb68a8e46be97bfc9a636b52e869ab81ebdca8364aedf2a65c83518f1c1b84",
-    "raw/True": "5cebac0bcb97c912bdc58ca96ab4a73dba2006d0f467716fde5af936c69ad74e",
+    "raw/True": "9a4cf1292754ba40f7b45d82e9a38e480b244f127cfe86ae239f2251ba532f04",
     "index/False": "18fb68a8e46be97bfc9a636b52e869ab81ebdca8364aedf2a65c83518f1c1b84",
-    "index/True": "5cebac0bcb97c912bdc58ca96ab4a73dba2006d0f467716fde5af936c69ad74e"
+    "index/True": "9a4cf1292754ba40f7b45d82e9a38e480b244f127cfe86ae239f2251ba532f04"
   },
   "lossless": true,
   "quote_verified_original_documents": 46,
@@ -12,25 +12,25 @@
     {
       "query": "Бородино && Наполеон",
       "mode": "boolean",
-      "seconds": 7.145630584000173,
+      "seconds": 7.132357249996858,
       "passed": true
     },
     {
       "query": "Бородино && Наполеон",
       "mode": "ranked",
-      "seconds": 0.3968072089992347,
+      "seconds": 1.117565624997951,
       "passed": true
     },
     {
       "query": "\"Куликовская битва\"",
       "mode": "boolean",
-      "seconds": 0.6723192079989531,
+      "seconds": 0.6285528330190573,
       "passed": true
     },
     {
       "query": "\"Куликовская неизвестнословоxyz битва\"",
       "mode": "boolean",
-      "seconds": 0.0007538750032836106,
+      "seconds": 0.0005620000010821968,
       "passed": true
     }
   ],

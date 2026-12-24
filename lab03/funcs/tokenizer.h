@@ -4,6 +4,7 @@
 
 #ifndef TOKENIZER_H
 #define TOKENIZER_H
+#include "stress.h"
 #include <string>
 #include <vector>
 // А–Я, а–я, Ё, ё; соседние кириллические буквы других языков не принимаются.
@@ -17,6 +18,8 @@ size_t utf8_length(const std::string& text);
 bool allowed_char(unsigned char current, unsigned char next = 0);
 // Русские/ASCII латинские буквы и цифры, внутренние дефисы. Порядок и повторы сохраняются.
 // whitelist задаёт каноническое написание терминов; остальные слова также принимаются.
+struct TokenRange { size_t start, end; };
 std::vector<std::string> split_into_tokens(const std::string& content,
-                                         const std::vector<std::string>& whitelist = {});
+                                         const std::vector<std::string>& whitelist = {},
+                                         std::vector<TokenRange>* ranges = nullptr);
 #endif

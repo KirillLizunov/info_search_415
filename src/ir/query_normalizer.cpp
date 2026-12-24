@@ -64,35 +64,64 @@ extern "C" bool ir_normalizer_init(const char *abbr, const char *stop, char *err
     }
     return false;
 }
+static void normalize_token(const std::string &token, ir_token_callback callback, void *user) {
+    bool skip = false;
+    for (size_t i = 0; i < stopwords.words.size; ++i)
+        if (token == stopwords.words[i]) {
+            skip = true;
+            break;
+        }
+    if (skip)
+        return;
+    char *word = ir::copy_string(token.c_str());
+    try {
+        if (ir::has_lemmas()) {
+            const char *value = ir::lemma(word);
+            if (*value)
+                callback(value, user);
+        } else {
+            extract_stem(word);
+            if (*word)
+                callback(word, user);
+        }
+    } catch (...) {
+        std::free(word);
+        throw;
+    }
+    std::free(word);
+}
+
+// Границы слов беру у того же токенизатора, который строит координатный индекс.
+void ir::snippet_tokens(Index &index, const char *text, const Vec<uint32_t> &query, Vec<SnippetToken> &out) {
+    std::vector<TokenRange> ranges;
+    auto tokens = split_into_tokens(text, abbreviations, &ranges);
+    struct Match {
+        Index &index;
+        const Vec<uint32_t> &query;
+        size_t term;
+        static void emit(const char *word, void *user) {
+            auto &m = *static_cast<Match *>(user);
+            uint32_t id;
+            if (m.index.vocabulary.find(word, id))
+                for (size_t k = 0; k < m.query.size; ++k)
+                    if (m.query[k] == id) {
+                        m.term = k;
+                        break;
+                    }
+        }
+    };
+    for (size_t i = 0; i < tokens.size(); ++i) {
+        Match m{index, query, query.size};
+        normalize_token(tokens[i], Match::emit, &m);
+        out.push({ranges[i].start, ranges[i].end, m.term});
+    }
+}
 extern "C" bool ir_normalize(const char *input, ir_token_callback callback, void *user, char *error,
                              size_t size) {
     try {
         auto tokens = split_into_tokens(input, abbreviations);
         for (const auto &token : tokens) {
-            bool skip = false;
-            for (size_t i = 0; i < stopwords.words.size; ++i)
-                if (token == stopwords.words[i]) {
-                    skip = true;
-                    break;
-                }
-            if (skip)
-                continue;
-            char *word = ir::copy_string(token.c_str());
-            try {
-                if (ir::has_lemmas()) {
-                    const char *value = ir::lemma(word);
-                    if (*value)
-                        callback(value, user);
-                } else {
-                    extract_stem(word);
-                    if (*word)
-                        callback(word, user);
-                }
-            } catch (...) {
-                std::free(word);
-                throw;
-            }
-            std::free(word);
+            normalize_token(token, callback, user);
         }
         return true;
     } catch (const ir::Error &e) {

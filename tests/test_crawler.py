@@ -320,5 +320,60 @@ class CrawlerTests(unittest.TestCase):
             self.assertEqual(crawler.prepare_queue(frontier, {}, Mock(), rescan=True), queue)
 
 
+class WikipediaCategoryTests(unittest.TestCase):
+    def setUp(self):
+        self.source = dict(name="Википедия", domain="ru.wikipedia.org",
+                           wiki_categories=["Войны"], wiki_depth=2,
+                           wiki_exclude_categories="(?i)шаблоны", wiki_prefetch_articles=10)
+        self.session = Mock()
+        self.session.allowed.return_value = True
+
+    def page(self, articles=(), children=(), more=""):
+        def links(names):
+            return "".join(f'<a href="/wiki/{name}">{name}</a>' for name in names)
+        html = (f'<div id="mw-pages"><div class="mw-category-group">{links(articles)}</div>{more}</div>'
+                f'<div id="mw-subcategories"><div class="mw-category-group">'
+                f'{links("Категория:" + name for name in children)}</div></div>'
+                '<a href="/wiki/Меню">Меню</a>')
+        return Mock(status_code=200, content=html.encode())
+
+    def collect(self, *pages, known=(), **options):
+        self.session.get.side_effect = pages
+        urls = crawler.wikipedia_category_urls(self.source, self.session, known, **options)
+        return [crawler.unquote(url).split("/wiki/")[1] for url in urls]
+
+    def test_category_tree(self):
+        root = self.page(["Армия", "Файл:Карта", "Категория:Техника"], ["Сражения", "Шаблоны"])
+        child = self.page(["Армия", "Бородино"], ["Войны", "Сражения"])
+        self.assertEqual(self.collect(root, child), ["Армия", "Бородино"])
+        self.assertEqual(self.session.get.call_count, 2)
+
+    def test_depth_and_pagination(self):
+        self.source["wiki_depth"] = 0
+        more = '<a href="/wiki/Категория:Войны?pagefrom=Б">Далее</a>'
+        root = self.page(["Армия"], ["Сражения"], more)
+        self.assertEqual(self.collect(root, self.page(["Битва"], more=more)), ["Армия", "Битва"])
+
+    def test_only_new_addresses_count(self):
+        self.source["wiki_prefetch_articles"] = 1
+        known = ["https://ru.wikipedia.org/wiki/Армия"]
+        self.assertEqual(self.collect(self.page(["Армия", "Флот", "Танк"]), known=known), ["Флот"])
+
+    def test_category_robots_denied(self):
+        self.session.allowed.return_value = False
+        self.assertEqual(self.collect(), [])
+        self.session.get.assert_not_called()
+
+    def test_preview_page_limit(self):
+        self.assertEqual(self.collect(self.page(["Флот"], ["Оружие"]), page_limit=1), ["Флот"])
+
+    def test_category_urls_enter_queue(self):
+        self.session.get.return_value = self.page(["Армия", "Флот"])
+        config = {"logic": {"sources": [self.source]}}
+        urls = crawler.collect_urls(config, self.session, ["https://ru.wikipedia.org/wiki/Армия"])
+        self.assertEqual([(crawler.unquote(url), source) for url, source in urls],
+                         [("https://ru.wikipedia.org/wiki/Флот", "Википедия")])
+
+
 if __name__ == "__main__":
     unittest.main()

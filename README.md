@@ -50,6 +50,21 @@ python3 -m venv .venv
 ./project.sh build
 ```
 
+## Пересборка после изменения токенизации
+
+Для существующего снимка `data/corpus/texts.tsv` и готового словаря `data/morphology/lemmas.tsv` останавливаю веб через Ctrl+C и запускаю из корня проекта
+
+```sh
+./project.sh rebuild &&
+./project.sh upgrade --no-build --force &&
+.venv/bin/python tools/check_advanced.py &&
+./project.sh web
+```
+
+Первая команда собирает программы, запускает тесты, заново выделяет токены и основы, строит базовые индексы. Вторая пересчитывает леммы, сжатый индекс, позиции и прыжки. Третья сверяет выдачу до и после сжатия и проверяет веб. Перезапись затрагивает производные файлы и результаты измерений. Обход сайтов и экспорт из PostgreSQL для этого не нужны.
+
+Проверка точной фразы — `"Война за независимость Сомалиленда"`. Проверка [ранжирования с заголовками и расстоянием между словами](lab13/README.md) — `Наполеон && Бородино` с включённым TF-IDF.
+
 ## PostgreSQL и пересборка индексов
 
 Для переноса базы PostgreSQL на другую машину можно использовать `pg_dump` и `pg_restore`. Локальное соединение использует Unix-сокет и текущего пользователя. Параметры подключения переопределяются через `POSTGRES_HOST`, `POSTGRES_PORT`, `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB`.
@@ -82,12 +97,12 @@ psql -d mai_ir_history -c "SELECT status, count(*) FROM public.frontier GROUP BY
 
 ## Отчёт и демонстрация
 
-[Исходник](report_infosearch_Lizunov_415.tex) и [PDF](report_infosearch_Lizunov_415.pdf) относятся к снимку от 15 декабря. Для повторной сборки с последними результатами тестов запусти из корня проекта
+[PDF](report_infosearch_Lizunov_415.pdf) и [исходник LaTeX](report_infosearch_Lizunov_415.tex) относятся к снимку от 15 декабря 2026 года. Разделы находятся в [report_assets/src](report_assets/src). Протоколы и числа для таблиц сохранены в [report_assets/evidence](report_assets/evidence).
+
+Для прямой сборки запусти `tectonic report_infosearch_Lizunov_415.tex` или дважды запусти XeLaTeX. Следующая команда проверяет сохранённые результаты и собирает дополнительные файлы `report.tex` и `report.pdf`.
 
 ```sh
-.venv/bin/python -m tools.project.report
+python3 -m tools.project.report
 ```
 
-Команда проверяет состав корпуса и размеры индексов, подставляет таблицу из журналов и создаёт отдельные `report.tex` и `report.pdf`. Нужен XeLaTeX или Tectonic. Флаг `--skip-pdf` оставляет только этап подготовки TeX. Если изменился снимок, сначала обнови измерения и иллюстрации в исходнике. Рисунок 21 показывает контрольный запуск, время при повторной проверке может отличаться.
-
-Данные для рисунков 3, 10, 11, 17, 18 и 21 выводятся командой `.venv/bin/python tools/figure.py 17` с нужным номером. Для рисунка 12 выполни `./build/tests_lr7_13/extensions_cpp --lemma-demo`.
+Флаг `--skip-pdf` пропускает компиляцию. Для повторных измерений и построения графиков см. [инструкцию](report_assets/measure/README.md). [График закона Ципфа](report_assets/figures/zipf.png) приведён отдельно и включён в PDF в векторном виде.

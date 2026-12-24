@@ -84,22 +84,34 @@ static size_t hyphen_width(const std::string& text, size_t i) {
     return 0;
 }
 // Буфер накапливает разрешённые символы; разделитель вызывает flush. Дефис соединяет только непустые компоненты.
-std::vector<std::string> split_into_tokens(const std::string& content, const std::vector<std::string>& whitelist) {
+std::vector<std::string> split_into_tokens(const std::string& content, const std::vector<std::string>& whitelist, std::vector<TokenRange>* ranges) {
     std::unordered_map<std::string, std::string> canonical;
     for (const auto& term : whitelist) if (!term.empty()) canonical.emplace(to_lowercase(term), term);
     std::vector<std::string> result;
     std::string buffer;
+    size_t start = 0, i = 0;
     // Завершение токена: регистр → каноническая аббревиатура из whitelist → результат. Числовые обозначения не отбрасываются.
     const auto flush = [&]() {
         if (buffer.empty()) return;
         const auto lower = to_lowercase(buffer);
         const auto found = canonical.find(lower);
         result.push_back(found == canonical.end() ? lower : found->second);
+        if (ranges) ranges->push_back({start, i});
         buffer.clear();
     };
-    for (size_t i = 0; i < content.size();) {
+    for (; i < content.size();) {
+        // Комбинируемые ударения U+0300, U+0301 и их варианты U+0340, U+0341.
+        if (i + 1 < content.size() && is_stress_mark(content[i], content[i + 1])) {
+            i += 2;
+            continue;
+        }
         const size_t width = character_width(content, i);
-        if (width) { buffer.append(content, i, width); i += width; continue; }
+        if (width) {
+            if (buffer.empty()) start = i;
+            buffer.append(content, i, width);
+            i += width;
+            continue;
+        }
         const size_t hyphen = hyphen_width(content, i);
         if (hyphen && !buffer.empty() && character_width(content, i + hyphen)) { buffer += '-'; i += hyphen; }
         else { flush(); i += hyphen ? hyphen : 1; }

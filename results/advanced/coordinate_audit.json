@@ -1,10 +1,10 @@
 {
   "passed": true,
   "documents": 138209,
-  "surface_terms": 2358339,
-  "coordinates": 170964560,
-  "term_document_pairs": 89455229,
-  "mean_coordinates_per_term": 72.49363217077783,
-  "mean_coordinates_per_pair": 1.9111745832096634,
-  "seconds": 18.768733124998107
+  "surface_terms": 2349644,
+  "coordinates": 170916484,
+  "term_document_pairs": 89383764,
+  "mean_coordinates_per_term": 72.7414382774582,
+  "mean_coordinates_per_pair": 1.9121647640616253,
+  "seconds": 18.73465304201818
 }

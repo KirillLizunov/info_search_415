@@ -40,7 +40,7 @@ from email.utils import parsedate_to_datetime
 
 from pathlib import Path
 
-from urllib.parse import quote, unquote, urlparse, urlunparse
+from urllib.parse import parse_qs, urljoin, quote, unquote, urlparse, urlunparse
 
 from urllib.robotparser import RobotFileParser
 
@@ -703,25 +703,94 @@ def store_document(
 
 # Построение очереди URL из sitemap.
 # После сбора URL источники чередуются для баланса корпуса.
-def wikipedia_category_urls(start_url, session):
-    """Читает страницы категории Википедии с постраничной выдачей."""
-    title = unquote(urlparse(start_url).path).removeprefix("/wiki/")
-    params = dict(action="query", list="categorymembers", cmtitle=title, cmtype="page",
-                  cmnamespace=0, cmlimit=500, format="json")
-    endpoint = "https://ru.wikipedia.org/w/api.php"
-    if not session.allowed(endpoint):
-        return []
+def wikipedia_category_urls(source, session, known=(), *, show=False, page_limit=None):
+    """Обход в ширину. Сначала начальные категории, затем их подкатегории."""
+    base = "https://ru.wikipedia.org/wiki/"
+    roots = source.get("wiki_categories")
+    if roots is None:
+        roots = [unquote(urlparse(url).path).removeprefix("/wiki/Категория:")
+                 for url in source.get("start_urls", [])]
+    depth_limit = source.get("wiki_depth", 0)
+    limit = source.get("wiki_prefetch_articles", 5000)
+    exclude = re.compile(source.get("wiki_exclude_categories", "(?!)"))
+    queue = deque()
+    categories = set()
+    pages = set()
+    seen = {unquote(url) for url in known}
     urls = []
-    while True:
-        response = request_with_retries(session, endpoint, params=params, timeout=30)
-        response.raise_for_status()
-        data = response.json()
-        for member in data["query"]["categorymembers"]:
-            slug = quote(member["title"].replace(" ", "_"), safe="()_")
-            urls.append("https://ru.wikipedia.org/wiki/" + slug)
-        if "continue" not in data:
-            return urls
-        params.update(data["continue"])
+
+    def add_category(name, depth):
+        name = name.replace("_", " ").strip()
+        if not name or name in categories or depth > depth_limit:
+            return
+        categories.add(name)
+        if exclude.search(name):
+            if show:
+                print(f"[Исключена] {name}")
+            return
+        queue.append((name, depth))
+
+    for name in roots:
+        add_category(name, 0)
+
+    while queue:
+        name, depth = queue.popleft()
+        address = base + quote("Категория:" + name.replace(" ", "_"), safe=":")
+        pending = deque([address])
+        while pending:
+            if page_limit is not None and len(pages) >= page_limit:
+                return urls
+            url = pending.popleft()
+            if url in pages:
+                continue
+            pages.add(url)
+            if not session.allowed(url):
+                print(f"[robots] Запрещён обход: {unquote(url)}")
+                continue
+            try:
+                response = request_with_retries(session, url, timeout=30)
+                response.raise_for_status()
+            except requests.RequestException as error:
+                print(f"[Википедия] {name}: {error}")
+                continue
+            if show:
+                print(f"[Глубина {depth}] {name}")
+            soup = BeautifulSoup(response.content, "html.parser")
+            # Беру ссылки только из списков категории, без меню и текста страницы.
+            for link in soup.select("#mw-pages .mw-category-group a[href]"):
+                target = urljoin(url, link["href"])
+                if urlparse(target).hostname != "ru.wikipedia.org" or not qualifies_as_article(target):
+                    continue
+                title = unquote(urlparse(target).path[6:]).replace(" ", "_")
+                article = base + quote(title, safe="()_")
+                if unquote(article) in seen:
+                    continue
+                seen.add(unquote(article))
+                urls.append(article)
+                if show:
+                    print(f"  [Статья] {title.replace('_', ' ')}")
+                if len(urls) >= limit:
+                    return urls
+
+            if depth < depth_limit:
+                for link in soup.select("#mw-subcategories .mw-category-group a[href]"):
+                    target = urlparse(urljoin(url, link["href"]))
+                    path = unquote(target.path)
+                    if target.hostname == "ru.wikipedia.org" and path.startswith("/wiki/Категория:"):
+                        add_category(path.removeprefix("/wiki/Категория:"), depth + 1)
+
+            # Следующая страница того же списка не увеличивает глубину.
+            for link in soup.select("#mw-pages a[href], #mw-subcategories a[href]"):
+                target = urlparse(urljoin(url, link["href"]))
+                params = parse_qs(target.query)
+                if (target.scheme == "https" and target.netloc == "ru.wikipedia.org"
+                        and ("pagefrom" in params or "subcatfrom" in params)
+                        and "pageuntil" not in params and "subcatuntil" not in params
+                        and (unquote(target.path) == unquote(urlparse(address).path)
+                             or (target.path == "/w/index.php" and
+                                 params.get("title", [""])[0].replace("_", " ") == "Категория:" + name))):
+                    pending.append(target._replace(fragment="").geturl())
+    return urls
 
 
 def collect_urls(
@@ -729,12 +798,13 @@ def collect_urls(
     config: dict,
 
     session: requests.Session,
+    known_wiki=(),
 
 ) -> deque[tuple[str, str]]:
 
     """
 
-    Собирает URL статей из sitemap
+    Собирает URL статей из категорий и sitemap
 
     и чередует документы разных источников.
 
@@ -753,13 +823,13 @@ def collect_urls(
         # set нужен для быстрого удаления дублей URL.
         seen: set[str] = set()
 
-        for start_url in source["start_urls"]:
-            if urlparse(start_url).hostname == "ru.wikipedia.org":
-                pages = wikipedia_category_urls(start_url, session)
-                source_urls.extend(url for url in pages if url not in seen and qualifies_as_article(url))
-                seen.update(pages)
-                continue
+        if source["domain"] == "ru.wikipedia.org":
+            source_urls = wikipedia_category_urls(source, session, known_wiki)
+            print(f"{source_name}: найдено {len(source_urls)} подходящих URL")
+            urls_by_source.append((source_name, source_urls))
+            continue
 
+        for start_url in source["start_urls"]:
             print(
 
                 f"\nЗагрузка sitemap: {start_url}"
@@ -1500,8 +1570,8 @@ def prepare_queue(frontier, config, session, rescan=False, init_only=False):
             )
 
     if not init_only and (rescan or not queue):
-        print("Получение URL из sitemap...")
-        discovered = collect_urls(config, session)
+        print("Получение URL из категорий и sitemap...")
+        discovered = collect_urls(config, session, frontier.known_wikipedia_urls())
         queue = frontier.add(
             (normalize_url(url), source) for url, source in discovered
             if qualifies_as_article(url)
@@ -1798,13 +1868,22 @@ if __name__ == "__main__":
     modes = parser.add_mutually_exclusive_group()
     modes.add_argument("--init-queue", action="store_true",
                        help="Перенести сохранённую очередь в PostgreSQL без сетевого обхода")
+    modes.add_argument("--show-categories", action="store_true",
+                       help="Показать отбор статей Википедии на семи страницах без записи в БД")
     modes.add_argument("--rescan", action="store_true",
-                        help="Повторно собрать sitemap и дополнить сохранённую очередь")
+                        help="Повторно обойти категории и sitemap и дополнить сохранённую очередь")
     modes.add_argument("--update-only", action="store_true", help="Только повторная проверка сохранённых статей, без обхода")
     parser.add_argument("--limit", type=int, default=3, help="Число статей в режиме --update-only")
     parser.add_argument("--update-interval", type=int, default=None, help="Интервал проверки в секундах только на этот запуск")
     args = parser.parse_args()
-    if args.update_only:
+    if args.show_categories:
+        logic = load_config(args.config)["logic"]
+        with CrawlerSession(logic) as session:
+            for source in logic["sources"]:
+                if source["domain"] == "ru.wikipedia.org":
+                    urls = wikipedia_category_urls(source, session, show=True, page_limit=7)
+                    print(f"Отобрано статей: {len(urls)}. Очередь и база не изменялись.")
+    elif args.update_only:
         if args.limit < 1 or (args.update_interval is not None and args.update_interval < 0):
             parser.error("Лимит должен быть положительным, интервал — неотрицательным")
         config = load_config(args.config)

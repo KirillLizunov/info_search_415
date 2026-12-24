@@ -78,7 +78,7 @@ label{display:block;margin:16px 0 0}code{background:#202a42;padding:2px 5px;bord
 ol{padding-left:28px}li{padding:18px 0;border-bottom:1px solid #596580}h2{font-size:19px;font-weight:600;margin:0 0 6px}a{color:#f5dcaa}
 .url{font-size:12px;color:#c7bca9;overflow-wrap:anywhere;margin:4px 0}.meta{margin:6px 0}.error{padding:18px;background:#49343b;border:1px solid #ad7e7b;border-radius:6px}
 nav{display:flex;gap:12px;margin:28px 0}.pager{text-decoration:none;font-size:14px}footer{color:#c7bca9;font-size:12px;margin-top:40px}
-.snippet{line-height:1.6;margin:10px 0;color:#e1d7c6;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}mark{background:#e9d39a;color:#080d1a}
+.snippet{line-height:1.6;margin:10px 0;color:#e1d7c6;overflow-wrap:anywhere}mark{background:#e9d39a;color:#080d1a}
 @media(max-width:520px){main{padding:24px 16px}.search{flex-direction:column}form{padding:16px}}
 </style><main><header><span class="eyebrow">MAI · ИНФОРМАЦИОННЫЙ ПОИСК</span>
 <h1>Поиск по военной истории</h1><p class="intro">Статьи из русской Википедии и «Военного обозрения».</p></header>
@@ -88,7 +88,8 @@ nav{display:flex;gap:12px;margin:28px 0}.pager{text-decoration:none;font-size:14
 <p class="hint">Операторы: <code>&amp;&amp;</code> — И, <code>||</code> — ИЛИ, <code>!</code> — НЕ, скобки.
 В булевом режиме слова через пробел соединяются И. С TF-IDF простой запрос находит хотя бы одно слово;
 явные операторы сохраняют заданное условие. Цитату вводите в двойных кавычках: <code>"Куликовская битва"</code>.
-Цитата требует соседних токенов в заданном порядке, без подмены словоформ.</p></form>''' + results +
+Цитата требует соседних токенов в заданном порядке, без подмены словоформ. Ударения игнорируются.
+В индексе лемм с координатами итоговая оценка учитывает также заголовок и близость слов.</p></form>''' + results +
             '''<footer>MAI-IR · Булев поиск, TF-IDF, цитаты и сниппеты · По 50 результатов на странице</footer></main></html>''')
 
 

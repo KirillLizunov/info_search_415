@@ -1,0 +1,22 @@
+\clearpage
+\begin{thebibliography}{9}
+\addcontentsline{toc}{part}{\refname}
+\bibitem{course}
+Кухтичев А.\,А. Информационный поиск и обработка естественно-языковых текстов. Методические указания, версия от 15.03.2021. \par
+\url{https://github.com/toshunster/MAI-IR}
+\end{thebibliography}
+\entry{Приложения}
+\url{https://github.com/KirillLizunov/info_search_415}
+
+В каталоге \code{report_assets/evidence} сохранены результаты измерений и протоколы испытаний. Идентификаторы статей соответствуют снимку от 15 декабря 2026 года.
+\begin{data}{L{67}L{85}}{\textbf{Файл или каталог} & \textbf{Содержание}}
+\code{corpus.json}, \code{postgres.csv} & Распределение длин статей, объёмы текстов и HTML, очередь робота.\\
+\code{tests/} & Результаты всех 11 групп с именами тестов и итогами проверок.\\
+\code{coverage.txt} & Покрытие семи файлов C++ по данным LLVM.\\
+\code{zipf.json}, \code{curve_tokens.csv}, \code{curve_stems.csv} & Параметры модели, ранги и частоты для графика.\\
+\code{boolean_lemma.json}, \code{phrases.json} & Число найденных документов и отдельные замеры времени.\\
+\code{position_bench.json} & Обход координат до и после кодирования.\\
+\code{review_10000.csv}, \code{quality.csv} & Разметка двух запросов и оценка ранжирования.\\
+\code{titles.json}, \code{snippets.json} & Поиск по заголовкам и фрагменты выдачи.\\
+\end{data}
+Исходные тексты программ находятся в каталогах \code{src}, \code{lab01}--\code{lab14}, \code{tools} и каталогах тестов. Команды для повторения дополнительных измерений приведены в \code{report_assets/measure/README.md}.

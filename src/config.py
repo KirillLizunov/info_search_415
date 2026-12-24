@@ -5,6 +5,7 @@
 from pathlib import Path
 import math
 import os
+import re
 
 import yaml
 from dotenv import load_dotenv
@@ -43,6 +44,24 @@ def load_config(config_path: str) -> dict:
     for name, value in [("delay_seconds", logic.get("delay_seconds", 1)), *delays.items()]:
         if type(value) not in (int, float) or not math.isfinite(value) or value < 0:
             raise ValueError(f"Недопустимая задержка для {name}: {value}")
+
+    for source in logic.get("sources", []):
+        if source.get("domain") != "ru.wikipedia.org":
+            continue
+        categories = source.get("wiki_categories")
+        if "wiki_categories" in source and (
+            not isinstance(categories, list) or not categories or
+            any(not isinstance(name, str) or not name.strip() for name in categories)
+        ):
+            raise ValueError("wiki_categories должен содержать список названий категорий.")
+        for key, minimum in (("wiki_depth", 0), ("wiki_prefetch_articles", 1)):
+            value = source.get(key, minimum)
+            if type(value) is not int or value < minimum:
+                raise ValueError(f"{key} должен быть целым числом от {minimum}.")
+        try:
+            re.compile(source.get("wiki_exclude_categories", "(?!)"))
+        except (TypeError, re.error) as error:
+            raise ValueError("Ошибка в wiki_exclude_categories") from error
 
     return config
 

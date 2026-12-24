@@ -2,7 +2,7 @@
 {"id":"U_T02","name":"Два предложения о мосте, регистр и пунктуация","status":"PASS","checks":14,"failed_checks":0},
 {"id":"U_T05","name":"Слева лес и справа лес. Порядок и повторы","status":"PASS","checks":6,"failed_checks":0},
 {"id":"U_T01","name":"Пустой ввод","status":"PASS","checks":2,"failed_checks":0},
-{"id":"U_T03","name":"Русский алфавит и ё","status":"PASS","checks":6,"failed_checks":0},
+{"id":"U_T03","name":"Русский алфавит и ё","status":"PASS","checks":14,"failed_checks":0},
 {"id":"U_T04","name":"Разделители, UTF-8 и конец текста","status":"PASS","checks":10,"failed_checks":0},
 {"id":"U_T06","name":"Внутренний дефис и типографское тире","status":"PASS","checks":15,"failed_checks":0},
 {"id":"U_T07","name":"Номер приказа 0255 и числовые идентификаторы","status":"PASS","checks":11,"failed_checks":0},
@@ -26,4 +26,4 @@
 {"id":"U_S12","name":"Чередование основы, омонимия и отсутствие словарных исключений","status":"PASS","checks":15,"failed_checks":0},
 {"id":"U_S13","name":"Подсчёт символов UTF-8","status":"PASS","checks":3,"failed_checks":0},
 {"id":"U_S14","name":"Весь официальный контрольный словарь Snowball","status":"PASS","checks":49789,"failed_checks":0}
-],"summary":{"PASS":27,"FAIL":0,"XFAIL":0,"XPASS":0,"checks":50069}}
+],"summary":{"PASS":27,"FAIL":0,"XFAIL":0,"XPASS":0,"checks":50077}}

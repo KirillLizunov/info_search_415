@@ -17,8 +17,14 @@ bool has_lemmas(); // Проверяю, включён ли словарный �
 int extension_command(int argc, char **argv); // -1: обычная команда движка
 void open_coordinates(Index &index, const char *path); // Подключаю координаты и проверяю их связь с документами.
 void open_texts(Index &index, const char *texts, const char *offsets); // Подключаю корпус и таблицу смещений для сниппетов.
-void exact_phrase(Index &index, const char *phrase, Vec<uint32_t> &out); // Возвращаю документы с полной последовательностью соседних токенов.
-void snippet_json(Index &index, uint32_t doc, const Vec<uint32_t> &query, FILE *out); // Возвращаю исходный фрагмент и признаки совпадений, а не готовый HTML.
+bool has_coordinates();
+void proximity(Index &index, const Vec<uint32_t> &terms, const Vec<uint32_t> &coverage,
+               Vec<double> &bonus);
+struct PhraseMatch { uint32_t start, length; };
+struct SnippetToken { size_t start, end, term; };
+void snippet_tokens(Index &index, const char *text, const Vec<uint32_t> &query, Vec<SnippetToken> &out);
+void exact_phrase(Index &index, const char *phrase, Vec<uint32_t> &out, Vec<PhraseMatch> *positions = nullptr); // Возвращаю документы с полной последовательностью соседних токенов.
+void snippet_json(Index &index, uint32_t doc, const Vec<uint32_t> &query, PhraseMatch phrase, FILE *out); // Возвращаю исходный фрагмент и признаки совпадений, а не готовый HTML.
 extern bool use_skips;
 extern uint64_t query_comparisons, query_jumps;
 } // namespace ir

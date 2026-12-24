@@ -1,0 +1,66 @@
+\usepackage{fontspec}
+\setmainfont{cmunrm.otf}[BoldFont=cmunbx.otf,ItalicFont=cmunti.otf,BoldItalicFont=cmunbi.otf]
+\setmonofont{cmuntt.otf}[BoldFont=cmuntb.otf,ItalicFont=cmunit.otf,BoldItalicFont=cmuntx.otf]
+\usepackage[english,russian]{babel}
+\frenchspacing
+\usepackage{amsmath,amssymb,graphicx,longtable,array}
+\usepackage[table]{xcolor}
+\usepackage{hyperref,bookmark}
+\oddsidemargin=-0.4mm
+\textwidth=160mm
+\topmargin=4.6mm
+\textheight=210mm
+\parindent=0pt
+\parskip=3pt
+
+\hypersetup{hidelinks,pdftitle={Единый отчёт по курсу «Информационный поиск»},
+  pdfauthor={Лизунов Кирилл Романович},pdfsubject={Поиск по историческим статьям}}
+\setcounter{tocdepth}{0}
+\makeatletter
+\renewcommand*{\l@part}{\vspace{0.9em}\@dottedtocline{0}{0pt}{0pt}}
+\makeatother
+\bookmarksetup{depth=1}
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.14}
+\setlength{\LTpre}{5pt}
+\setlength{\LTpost}{5pt}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1mm}}
+\newcolumntype{R}[1]{>{\raggedleft\arraybackslash}p{#1mm}}
+\definecolor{TableRule}{HTML}{957F9B}
+\definecolor{TableHead}{HTML}{E7DFEC}
+\definecolor{TableStripe}{HTML}{FFFFFF}
+\clubpenalty=10000
+\widowpenalty=10000
+\emergencystretch=3em
+\graphicspath{{report_assets/figures/}}
+\newcommand{\code}[1]{{\small\texttt{\detokenize{#1}}}}
+\newcommand{\CWHeader}[1]{\section*{#1}}
+\newcommand{\entry}[1]{\clearpage\CWHeader{#1}\addcontentsline{toc}{part}{#1}}
+\newcommand{\work}[4]{%
+  \clearpage\setcounter{section}{0}%
+  \renewcommand*{\theHsection}{lab#1.\arabic{section}}%
+  \CWHeader{\raggedright Лабораторная работа \textnumero #1 «#2»}%
+  \label{lab#1}\addcontentsline{toc}{part}{ЛР~#1. #2}%
+  \textbf{Задача: }#3\par
+  {\small\raggedright Источник задания --- #4~\cite{course}.\par}%
+}
+\newcommand{\course}[1]{репозиторий курса toshunster/MAI-IR, #1}
+\newcommand{\journal}{\par\textbf{Журнал выполнения.} }
+\newcommand{\plan}{\subsection*{План тестирования}}
+\newcommand{\result}{\subsection*{Результаты}}
+\newcommand{\conclusions}{\section{Выводы}}
+\newcommand{\method}{\section{Описание}}
+\newcommand{\program}{\section{Исходный код}}
+\newcommand{\chart}[3][1]{\par\medskip\noindent\begin{minipage}{\linewidth}
+\centering\includegraphics[width=#1\linewidth]{#2.pdf}\par
+\refstepcounter{figure}\small Рис.~\thefigure. #3\par\end{minipage}\par\medskip}
+\newenvironment{data}[2]{\begingroup\small
+\arrayrulecolor{TableRule}\rowcolors{2}{TableStripe}{white}%
+\begin{longtable}{#1}
+\rowcolor{TableHead}#2\\\hline\endhead\hline\endfoot}
+{\end{longtable}\arrayrulecolor{black}\endgroup}
+\newcommand{\two}{\textbf{Показатель} & \textbf{Значение}}
+\newcommand{\vals}[1]{\input{report_assets/src/#1}}
+\newcommand{\AND}{\texttt{\&\&}}
+\newcommand{\OR}{\texttt{||}}
+

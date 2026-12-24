@@ -15,8 +15,17 @@ logic:
   sources:
     - name: Русская Википедия
       domain: ru.wikipedia.org
-      start_urls:
-        - https://ru.wikipedia.org/wiki/Категория:Войны
+      # Начальные категории имеют глубину 0.
+      wiki_categories:
+        - Войны
+        - Военная история
+        - Сражения
+        - Военная техника
+        - Оружие
+      wiki_depth: 5
+      # Сколько новых адресов получить за один обход категорий.
+      wiki_prefetch_articles: 5000
+      wiki_exclude_categories: '(?i)(википедия|статьи с |шаблоны|незаверш[её]нные)'
     - name: Военное обозрение
       domain: topwar.ru
       start_urls:

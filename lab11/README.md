@@ -20,6 +20,18 @@ bash report_assets/measure/positions.sh
 python3 -m json.tool measure/position_bench.json
 ```
 
+
+```bash
+python3 -c "
+import json
+d = json.load(open('measure/position_bench.json'))
+g = d['groups'][0]
+print('До сжатия:', g['raw'], 'байт')
+print('После сжатия:', g['vb'], 'байт')
+print('Экономия:', round((1-g['vb']/g['raw'])*100, 2), '%')
+"
+```
+
 ## Сжатие обратных списков
 
 **Индекс лемм для веб-поиска. Сначала исходный файл, затем сжатый.**
